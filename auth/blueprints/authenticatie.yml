@@ -1,0 +1,53 @@
+version: 1
+metadata:
+  name: DevOps Stack ForwardAuth
+entries:
+  # 1. Proxy Provider + Application voor het DevOps Dashboard
+  - model: authentik_providers_proxy.proxyprovider
+    state: present
+    identifiers:
+      name: provider-dashboard
+    id: provider-dashboard
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://dashboard.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: dashboard
+    attrs:
+      name: DevOps Dashboard
+      provider: !KeyOf provider-dashboard
+
+  # 2. Proxy Provider + Application voor Seerr
+  - model: authentik_providers_proxy.proxyprovider
+    state: present
+    identifiers:
+      name: provider-seerr
+    id: provider-seerr
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://seerr.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: seerr
+    attrs:
+      name: Seerr
+      provider: !KeyOf provider-seerr
+
+  # 3. Koppel ALLE bovenstaande providers aan de ingebouwde Outpost
+  - model: authentik_outposts.outpost
+    state: present
+    identifiers:
+      name: authentik Embedded Outpost
+    attrs:
+      providers:
+        - !KeyOf provider-dashboard
+        - !KeyOf provider-seerr

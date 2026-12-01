@@ -40,8 +40,9 @@ services:
       - AUTHENTIK_POSTGRESQL__USER=${AUTH_DB_USER}
       - AUTHENTIK_POSTGRESQL__PASSWORD=${AUTH_DB_PASSWORD}
     volumes:
-      - ../auth/media:/media
-      - ../auth/custom-templates:/templates
+      - ./auth/media:/media
+      - ./auth/custom-templates:/templates
+      - ./auth/blueprints:/blueprints/custom
     networks:
       - cloud-net
       - auth-db-net
@@ -72,8 +73,9 @@ services:
       - AUTHENTIK_POSTGRESQL__USER=${AUTH_DB_USER}
       - AUTHENTIK_POSTGRESQL__PASSWORD=${AUTH_DB_PASSWORD}
     volumes:
-      - ../auth/media:/media
-      - ../auth/custom-templates:/templates
+      - ./auth/media:/media
+      - ./auth/custom-templates:/templates
+      - ./auth/blueprints:/blueprints/custom
     networks:
       - auth-db-net
 
