@@ -6,6 +6,79 @@ include:
   - stacks/dashboard.yml
 
 services:
+
+  authentik-db:
+    image: postgres:16-alpine
+    container_name: auth_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${AUTH_DB_NAME}
+      - POSTGRES_USER=${AUTH_DB_USER}
+      - POSTGRES_PASSWORD=${AUTH_DB_PASSWORD}
+    volumes:
+      - ../auth/db-data:/var/lib/postgresql/data
+    networks:
+      - auth-db-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  authentik-server:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    container_name: authentik_server
+    command: server
+    restart: unless-stopped
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    environment:
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_POSTGRESQL__HOST=authentik-db
+      - AUTHENTIK_POSTGRESQL__NAME=${AUTH_DB_NAME}
+      - AUTHENTIK_POSTGRESQL__USER=${AUTH_DB_USER}
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${AUTH_DB_PASSWORD}
+    volumes:
+      - ../auth/media:/media
+      - ../auth/custom-templates:/templates
+    networks:
+      - cloud-net
+      - auth-db-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=cloud-net"
+      - "traefik.http.routers.authentik.rule=Host(`auth.${DOMAIN}`)"
+      - "traefik.http.routers.authentik.entrypoints=websecure"
+      - "traefik.http.routers.authentik.tls=true"
+      - "traefik.http.services.authentik.loadbalancer.server.port=9000"
+      # Centrale forwardAuth-middleware voor andere services
+      - "traefik.http.middlewares.authentik-auth.forwardauth.address=http://authentik_server:9000/outpost.goauthentik.io/auth/traefik"
+      - "traefik.http.middlewares.authentik-auth.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.authentik-auth.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid"
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    container_name: authentik_worker
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    environment:
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_POSTGRESQL__HOST=authentik-db
+      - AUTHENTIK_POSTGRESQL__NAME=${AUTH_DB_NAME}
+      - AUTHENTIK_POSTGRESQL__USER=${AUTH_DB_USER}
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${AUTH_DB_PASSWORD}
+    volumes:
+      - ../auth/media:/media
+      - ../auth/custom-templates:/templates
+    networks:
+      - auth-db-net
+
+
+
   traefik:
     image: traefik:latest
     container_name: traefik_proxy
@@ -19,8 +92,9 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.websecure.address=:443"
+      - "traefik.http.routers.seerr.middlewares=authentik-auth@docker"
     ports:
-      - "80:80"
+      - "666:80"
       - "8080:8080"
       - "443:443"
     volumes:
@@ -28,6 +102,10 @@ services:
       - ./certs:/etc/traefik/certs:ro
     networks:
       - proxy-net
+      - media-net
+      - vault-net
+      - cloud-net
+      - dash-net
       
 
 
@@ -35,3 +113,6 @@ networks:
   proxy-net:
     name: proxy-net
     driver: bridge
+  auth-db-net:
+    driver: bridge
+    internal: true

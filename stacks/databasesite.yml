@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - proxy-net
+      - database-net
 
 
 
@@ -40,7 +40,7 @@ services:
         - POSTGRES_DB=${POSTGRES_DB}
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.databasewebsite.rule=Host(`${DOMAIN}`) && PathPrefix(`${MINIATURES_APP_PATH}`)"
+        - "traefik.http.routers.databasewebsite.rule=Host(`${IP}`) && PathPrefix(`${MINIATURES_APP_PATH}`)"
         - "traefik.http.routers.databasewebsite.entrypoints=websecure"
         - "traefik.http.middlewares.strip-databasewebsite.stripprefix.prefixes=${MINIATURES_APP_PATH}"
         - "traefik.http.routers.databasewebsite.middlewares=strip-databasewebsite"
@@ -48,9 +48,12 @@ services:
         - "traefik.http.routers.databasewebsite.tls=true"
       networks:
         - proxy-net
+        - database-net
 
 networks:
-  proxy-net:
-    name: proxy-net
+  database-net:
+    name: database-net
+    internal: true
     driver: bridge
+
     

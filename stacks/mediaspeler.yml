@@ -50,89 +50,7 @@
           mkdir -p /media/movies /media/downloads /media/TV
           chown -R 1000:1000 /media
           chmod -R u+rwX,g+rwX /media
-    stack-init:
-      image: curlimages/curl:latest
-      container_name: service1_stack_init
-      depends_on:
-        media-init:
-            condition: service_completed_successfully
-        radarr:
-          condition: service_started
-        prowlarr:
-          condition: service_started
-        qbittorrent:
-          condition: service_started
-      environment:
-        - RADARR_API_KEY=${RADARR_API_KEY}
-        - PROWLARR_API_KEY=${PROWLARR_API_KEY}
-        - RADARR_PATH=${RADARR_PATH}
-        - PROWLARR_PATH=${PROWLARR_PATH}
-      volumes:
-        - ../service1/media:/media
-      networks:
-        - proxy-net
-      entrypoint:
-        - /bin/sh
-        - -c
-        - |
-          echo "Wachten tot Radarr en Prowlarr API online zijn..."
-          until curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/system/status?apikey=$${RADARR_API_KEY}" > /dev/null; do sleep 2; done
-          until curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/system/status?apikey=$${PROWLARR_API_KEY}" > /dev/null; do sleep 2; done
 
-          mkdir -p /media/movies /media/downloads
-
-          # 1. Voeg /media/movies als root-map toe in Radarr (indien nog niet aanwezig)
-          if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" | grep -q "/media/movies"; then
-          curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{"path":"/media/movies"}' > /dev/null
-          echo "Radarr rootfolder /media/movies toegevoegd."
-          fi
-
-          # 2. Koppel qBittorrent als downloadclient in Radarr (indien nog niet aanwezig)
-          if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" | grep -q "qBittorrent"; then
-            curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" \
-              -H "Content-Type: application/json" \
-              -d '{
-                "enable": true,
-                "protocol": "torrent",
-                "priority": 1,
-                "name": "qBittorrent",
-                "implementation": "QBittorrent",
-                "configContract": "QBittorrentSettings",
-                "fields": [
-                  {"name": "host", "value": "service1_qbittorrent"},
-                  {"name": "port", "value": 8081},
-                  {"name": "useSsl", "value": false},
-                  {"name": "urlBase", "value": ""},
-                  {"name": "username", "value": "admin"},
-                  {"name": "password", "value": "adminadmin"},
-                  {"name": "movieCategory", "value": "radarr"}
-                ]
-              }' > /dev/null
-            echo "qBittorrent gekoppeld aan Radarr."
-          fi
-
-          # 3. Koppel Radarr als applicatie in Prowlarr (indien nog niet aanwezig)
-          if ! curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" | grep -q "Radarr"; then
-            curl -sf -X POST "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" \
-              -H "Content-Type: application/json" \
-              -d "{
-                \"syncLevel\": \"fullSync\",
-                \"name\": \"Radarr\",
-                \"implementation\": \"Radarr\",
-                \"configContract\": \"RadarrSettings\",
-                \"fields\": [
-                  {\"name\": \"prowlarrUrl\", \"value\": \"http://service1_prowlarr:9696$${PROWLARR_PATH}\"},
-                  {\"name\": \"baseUrl\", \"value\": \"http://service1_radarr:7878$${RADARR_PATH}\"},
-                  {\"name\": \"apiKey\", \"value\": \"$${RADARR_API_KEY}\"},
-                  {\"name\": \"syncCategories\", \"value\": [2000, 2010, 2020, 2030, 2040, 2045, 2050, 2060]}
-                ]
-              }" > /dev/null
-            echo "Radarr gekoppeld aan Prowlarr."
-          fi
-
-          echo "Service 1 koppelingen voltooid!"
     seerr:
         image: ghcr.io/seerr-team/seerr:latest
         container_name: service1_seerr
@@ -144,24 +62,29 @@
           - ../service1/seerr/config:/app/config
         labels:
                 - "traefik.enable=true"
-                # 1. Subpath router met stripprefix
-                - "traefik.http.routers.seerr.rule=Host(`${DOMAIN}`) && PathPrefix(`${SEERR_PATH}`)"
-                - "traefik.http.routers.seerr.entrypoints=websecure"
-                - "traefik.http.routers.seerr.tls=true"
-                - "traefik.http.routers.seerr.priority=50"
-                - "traefik.http.routers.seerr.middlewares=seerr-strip"
-                - "traefik.http.routers.seerr.service=seerr"
-                - "traefik.http.middlewares.seerr-strip.stripprefix.prefixes=${SEERR_PATH}"
+                # 1. router voor op het netwerk
+                - "traefik.http.routers.seerrip.rule=Host(`${IP}`) && PathPrefix(`${SEERR_PATH}`)"
+                - "traefik.http.routers.seerrip.entrypoints=websecure"
+                - "traefik.http.middlewares.strip-seerr.stripprefix.prefixes=/seerr"
+                - "traefik.http.routers.seerr.middlewares=strip-seerr"
+                - "traefik.http.routers.seerrip.tls=true"
+                - "traefik.http.routers.seerr-extra.rule=Host(`${DOMAIN}`) && PathPrefix(`/seerr`)"
                 # 2. Root-paden router voor Next.js assets, API en /login redirect (zonder stripprefix)
-                - "traefik.http.routers.seerr-root.rule=Host(`${DOMAIN}`) && (PathPrefix(`/login`) || PathPrefix(`/_next`) || PathPrefix(`/api/v1`) || PathPrefix(`/images`) || PathPrefix(`/avatarproxy`) || Path(`/manifest.json`) || Path(`/sw.js`) || Path(`/offline`) || Path(`/setup`))"
+                - "traefik.http.routers.seerr-root.rule=Host(`${IP}`) && (PathPrefix(`/login`) || PathPrefix(`/_next`) || PathPrefix(`/api/v1`) || PathPrefix(`/images`) || PathPrefix(`/avatarproxy`) || Path(`/manifest.json`) || Path(`/sw.js`) || Path(`/offline`) || Path(`/setup`))"
                 - "traefik.http.routers.seerr-root.entrypoints=websecure"
                 - "traefik.http.routers.seerr-root.tls=true"
                 - "traefik.http.routers.seerr-root.priority=50"
                 - "traefik.http.routers.seerr-root.service=seerr"
+                # 1. router voor op het netwerk
+                - "traefik.http.routers.seerr.rule=Host(`seerr.${DOMAIN}`)"
+                - "traefik.http.routers.seerr.entrypoints=websecure"
+                - "traefik.http.routers.seerr.tls=true"
                 # Service poort
                 - "traefik.http.services.seerr.loadbalancer.server.port=5055"
+                #
+                - "traefik.http.routers.seerr.middlewares=authentik-auth@docker"
         networks:
-          - proxy-net
+          - media-net
 
 
     init-sonarr:
@@ -199,10 +122,10 @@
           - ../service1/sonarr/config:/config
           - ../service1/media:/media
         networks:
-          - proxy-net
+          - media-net
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.sonarr.rule=Host(`${DOMAIN}`) && PathPrefix(`${SONARR_PATH}`)"
+            - "traefik.http.routers.sonarr.rule=Host(`${IP}`) && PathPrefix(`${SONARR_PATH}`)"
             - "traefik.http.routers.sonarr.entrypoints=websecure"
             - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
             - "traefik.http.routers.sonarr.tls=true"
@@ -225,12 +148,12 @@
         - ../service1/media:/media
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.radarr.rule=Host(`${DOMAIN}`) && PathPrefix(`${RADARR_PATH}`)"
+        - "traefik.http.routers.radarr.rule=Host(`${IP}`) && PathPrefix(`${RADARR_PATH}`)"
         - "traefik.http.routers.radarr.entrypoints=websecure"
         - "traefik.http.services.radarr.loadbalancer.server.port=7878"
         - "traefik.http.routers.radarr.tls=true"
       networks:
-        - proxy-net
+        - media-net
 
     qbittorrent:
       image: lscr.io/linuxserver/qbittorrent:latest
@@ -249,7 +172,7 @@
         - ../service1/media:/media
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.qbit.rule=Host(`${DOMAIN}`) && PathPrefix(`${QBIT_PATH}`)"
+        - "traefik.http.routers.qbit.rule=Host(`${IP}`) && PathPrefix(`${QBIT_PATH}`)"
         - "traefik.http.routers.qbit.entrypoints=websecure"
         - "traefik.http.middlewares.strip-qbit.stripprefix.prefixes=${QBIT_PATH}"
         - "traefik.http.routers.qbit.middlewares=strip-qbit"
@@ -257,7 +180,7 @@
         - "traefik.http.routers.qbit.tls=true"
         
       networks:
-        - proxy-net
+        - media-net
     jellyfin-init:
       image: alpine:latest
       container_name: service1_jellyfin_init
@@ -284,23 +207,29 @@
       image: jellyfin/jellyfin:latest
       container_name: service1_jellyfin
       restart: unless-stopped
-      depends_on:
-        jellyfin-init:
-           condition: service_completed_successfully
+      # depends_on:
+      #   # jellyfin-init:
+      #   #    condition: service_completed_successfully
       environment:
           - TZ=${TZ}
-          - JELLYFIN_PublishedServerUrl=http://${DOMAIN}${JELLYFIN_PATH}
+          - JELLYFIN_PublishedServerUrl=https://jellyfin.arne-peeters.be
       volumes:
         - ../service1/jellyfin/config:/config
         - ../service1/media:/media
       labels:
-        - "traefik.enable=true"
-        - "traefik.http.routers.jellyfin.rule=Host(`${DOMAIN}`) && PathPrefix(`${JELLYFIN_PATH}`)"
-        - "traefik.http.routers.jellyfin.entrypoints=websecure"
-        - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
-        - "traefik.http.routers.jellyfin.tls=true"
+       - traefik.enable=true
+      # # 1. router voor op het netwerk
+       - "traefik.http.routers.jellyfinip.rule=Host(`${IP}`) && PathPrefix(`${JELLYFIN_PATH}`)"
+       - "traefik.http.routers.jellyfinip.entrypoints=websecure"
+       - "traefik.http.routers.jellyfinip.tls=true"
+      #  # 1. router voor op het netwerk
+       - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.${DOMAIN}`)"
+       - "traefik.http.routers.jellyfin.entrypoints=websecure"
+       - "traefik.http.routers.jellyfin.tls=true"
+       - traefik.http.services.jellyfin.loadbalancer.server.port=8096
+
       networks:
-        - proxy-net
+        - media-net
 
     prowlarr:
       image: lscr.io/linuxserver/prowlarr:latest
@@ -317,15 +246,15 @@
         - ../service1/media:/media
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.prowlarr.rule=Host(`${DOMAIN}`) && PathPrefix(`${PROWLARR_PATH}`)"
+        - "traefik.http.routers.prowlarr.rule=Host(`${IP}`) && PathPrefix(`${PROWLARR_PATH}`)"
         - "traefik.http.routers.prowlarr.entrypoints=websecure"
         - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
         - "traefik.http.routers.prowlarr.tls=true"
       networks:
-        proxy-net:
+        - media-net
 
   networks:
-    proxy-net:
-      name: proxy-net
+    media-net:
+      name: media-net
       driver: bridge
          
