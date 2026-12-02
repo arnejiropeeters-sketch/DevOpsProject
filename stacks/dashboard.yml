@@ -9,11 +9,23 @@ services:
           - proxy-net
         labels:
           - "traefik.enable=true"
+<<<<<<< HEAD
           - "traefik.http.routers.dashboard.rule=Host(`${DOMAIN}`) && PathPrefix(`/`)"
           - "traefik.http.routers.dashboard.entrypoints=websecure"
           - "traefik.http.routers.dashboard.tls=true"
           - "traefik.http.routers.dashboard.priority=1"
           - "traefik.http.services.dashboard.loadbalancer.server.port=80"
+=======
+          - "traefik.http.routers.dashboard.rule=Host(`dashboard.${DOMAIN}`)"
+          - "traefik.http.routers.dashboard.entrypoints=websecure"
+          - "traefik.http.routers.dashboard.tls=true"
+          - "traefik.http.routers.dashboardip.rule=Host(`${IP}`) && PathPrefix(`/`)"
+          - "traefik.http.routers.dashboardip.entrypoints=websecure"
+          - "traefik.http.routers.dashboardip.tls=true"
+          - "traefik.http.services.dashboardip.loadbalancer.server.port=80"
+          - "traefik.http.routers.dashboard.middlewares=authentik-auth@docker"
+          - traefik.docker.network=dash-net
+>>>>>>> 3e2414b (authentikate werkt nu bij domeinnamen)
         environment:
           - DOMAIN=${DOMAIN:-192.168.0.213}
           - VAULT_PATH=${VAULT_PATH}
