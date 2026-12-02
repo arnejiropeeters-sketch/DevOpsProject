@@ -8,5 +8,7 @@ service1/
 service2/
 service3/
 sevice4/
-certs/
+certs/local.crt
+certs/local.key
 service4/
+auth/

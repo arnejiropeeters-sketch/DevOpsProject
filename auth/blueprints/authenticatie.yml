@@ -1,8 +1,7 @@
-version: 1
+﻿version: 1
 metadata:
   name: DevOps Stack ForwardAuth
 entries:
-  # 1. Proxy Provider + Application voor het DevOps Dashboard
   - model: authentik_providers_proxy.proxyprovider
     state: present
     identifiers:
@@ -18,11 +17,33 @@ entries:
     state: present
     identifiers:
       slug: dashboard
+    id: app-dashboard
     attrs:
       name: DevOps Dashboard
+      slug: dashboard
       provider: !KeyOf provider-dashboard
 
-  # 2. Proxy Provider + Application voor Seerr
+  - model: authentik_providers_proxy.proxyprovider
+    state: present
+    identifiers:
+      name: provider-jellyfin
+    id: provider-jellyfin
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://jellyfin.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: jellyfin
+    id: app-jellyfin
+    attrs:
+      name: Jellyfin
+      slug: jellyfin
+      provider: !KeyOf provider-jellyfin
+
   - model: authentik_providers_proxy.proxyprovider
     state: present
     identifiers:
@@ -38,16 +59,71 @@ entries:
     state: present
     identifiers:
       slug: seerr
+    id: app-seerr
     attrs:
       name: Seerr
+      slug: seerr
       provider: !KeyOf provider-seerr
 
-  # 3. Koppel ALLE bovenstaande providers aan de ingebouwde Outpost
-  - model: authentik_outposts.outpost
+  - model: authentik_providers_proxy.proxyprovider
     state: present
     identifiers:
-      name: authentik Embedded Outpost
+      name: provider-databasewebsite
+    id: provider-databasewebsite
     attrs:
-      providers:
-        - !KeyOf provider-dashboard
-        - !KeyOf provider-seerr
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://database.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: databasewebsite
+    id: app-databasewebsite
+    attrs:
+      name: Databasewebsite
+      slug: databasewebsite
+      provider: !KeyOf provider-databasewebsite
+
+  - model: authentik_providers_proxy.proxyprovider
+    state: present
+    identifiers:
+      name: provider-nextcloud
+    id: provider-nextcloud
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://nextcloud.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: nextcloud
+    id: app-nextcloud
+    attrs:
+      name: Nextcloud
+      slug: nextcloud
+      provider: !KeyOf provider-nextcloud
+
+  - model: authentik_providers_proxy.proxyprovider
+    state: present
+    identifiers:
+      name: provider-vaultwarden
+    id: provider-vaultwarden
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      mode: forward_single
+      external_host: https://vaultwarden.arne-peeters.be
+
+  - model: authentik_core.application
+    state: present
+    identifiers:
+      slug: vaultwarden
+    id: app-vaultwarden
+    attrs:
+      name: Vaultwarden
+      slug: vaultwarden
+      provider: !KeyOf provider-vaultwarden

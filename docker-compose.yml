@@ -16,7 +16,7 @@ services:
       - POSTGRES_USER=${AUTH_DB_USER}
       - POSTGRES_PASSWORD=${AUTH_DB_PASSWORD}
     volumes:
-      - ../auth/db-data:/var/lib/postgresql/data
+      - ./auth/db-data:/var/lib/postgresql/data
     networks:
       - auth-db-net
     healthcheck:
@@ -94,7 +94,6 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.websecure.address=:443"
-      - "traefik.http.routers.seerr.middlewares=authentik-auth@docker"
     ports:
       - "666:80"
       - "8080:8080"
