@@ -50,203 +50,203 @@
           mkdir -p /media/movies /media/downloads /media/TV
           chown -R 1000:1000 /media
           chmod -R u+rwX,g+rwX /media
-  stack-init:
-    image: curlimages/curl:latest
-    container_name: service1_stack_init
-    depends_on:
-      media-init:
-        condition: service_completed_successfully
-      radarr:
-        condition: service_started
-      sonarr:
-        condition: service_started
-      prowlarr:
-        condition: service_started
-      qbittorrent:
-        condition: service_started
-      jellyfin:
-        condition: service_started
-      jellyseerr:
-        condition: service_started
-    environment:
-      - RADARR_API_KEY=${RADARR_API_KEY}
-      - SONARR_API_KEY=${SONARR_API_KEY}
-      - PROWLARR_API_KEY=${PROWLARR_API_KEY}
-      - RADARR_PATH=${RADARR_PATH:-}
-      - SONARR_PATH=${SONARR_PATH:-}
-      - PROWLARR_PATH=${PROWLARR_PATH:-}
-      - JELLYFIN_PATH=${JELLYFIN_PATH:-}
-      - JELLYSEERR_PATH=${JELLYSEERR_PATH:-}
-      - ADMIN_USER=${ADMIN_USER:-admin}
-      - ADMIN_PASS=${ADMIN_PASS:-adminadmin}
-    volumes:
-      - ../service1/media:/media
-    networks:
-      - proxy-net
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        echo "Wachten tot alle services online zijn..."
-        until curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/system/status?apikey=$${RADARR_API_KEY}" > /dev/null; do sleep 2; done
-        until curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/system/status?apikey=$${SONARR_API_KEY}" > /dev/null; do sleep 2; done
-        until curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/system/status?apikey=$${PROWLARR_API_KEY}" > /dev/null; do sleep 2; done
-        until curl -sf "http://service1_jellyfin:8096$${JELLYFIN_PATH}/health" > /dev/null; do sleep 2; done
-        until curl -sf "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/status" > /dev/null; do sleep 2; done
+    stack-init:
+      image: curlimages/curl:latest
+      container_name: service1_stack_init
+      depends_on:
+        media-init:
+          condition: service_completed_successfully
+        radarr:
+          condition: service_started
+        sonarr:
+          condition: service_started
+        prowlarr:
+          condition: service_started
+        qbittorrent:
+          condition: service_started
+        jellyfin:
+          condition: service_started
+        jellyseerr:
+          condition: service_started
+      environment:
+        - RADARR_API_KEY=${RADARR_API_KEY}
+        - SONARR_API_KEY=${SONARR_API_KEY}
+        - PROWLARR_API_KEY=${PROWLARR_API_KEY}
+        - RADARR_PATH=${RADARR_PATH:-}
+        - SONARR_PATH=${SONARR_PATH:-}
+        - PROWLARR_PATH=${PROWLARR_PATH:-}
+        - JELLYFIN_PATH=${JELLYFIN_PATH:-}
+        - JELLYSEERR_PATH=${JELLYSEERR_PATH:-}
+        - ADMIN_USER=${ADMIN_USER:-admin}
+        - ADMIN_PASS=${ADMIN_PASS:-adminadmin}
+      volumes:
+        - ../service1/media:/media
+      networks:
+        - proxy-net
+      entrypoint:
+        - /bin/sh
+        - -c
+        - |
+          echo "Wachten tot alle services online zijn..."
+          until curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/system/status?apikey=$${RADARR_API_KEY}" > /dev/null; do sleep 2; done
+          until curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/system/status?apikey=$${SONARR_API_KEY}" > /dev/null; do sleep 2; done
+          until curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/system/status?apikey=$${PROWLARR_API_KEY}" > /dev/null; do sleep 2; done
+          until curl -sf "http://service1_jellyfin:8096$${JELLYFIN_PATH}/health" > /dev/null; do sleep 2; done
+          until curl -sf "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/status" > /dev/null; do sleep 2; done
 
-        mkdir -p /media/movies /media/tv /media/downloads
+          mkdir -p /media/movies /media/tv /media/downloads
 
-        # ==========================================
-        # 1. RADARR CONFIGUREREN
-        # ==========================================
-        if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" | grep -q "/media/movies"; then
-          curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{"path":"/media/movies"}' > /dev/null
-          echo "Radarr rootfolder /media/movies toegevoegd."
-        fi
+          # ==========================================
+          # 1. RADARR CONFIGUREREN
+          # ==========================================
+          if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" | grep -q "/media/movies"; then
+            curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/rootfolder?apikey=$${RADARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{"path":"/media/movies"}' > /dev/null
+            echo "Radarr rootfolder /media/movies toegevoegd."
+          fi
 
-        if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" | grep -q "qBittorrent"; then
-          curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "enable": true,
-              "protocol": "torrent",
-              "priority": 1,
-              "name": "qBittorrent",
-              "implementation": "QBittorrent",
-              "configContract": "QBittorrentSettings",
-              "fields": [
-                {"name": "host", "value": "service1_qbittorrent"},
-                {"name": "port", "value": 8081},
-                {"name": "useSsl", "value": false},
-                {"name": "urlBase", "value": ""},
-                {"name": "username", "value": "admin"},
-                {"name": "password", "value": "adminadmin"},
-                {"name": "movieCategory", "value": "radarr"}
-              ]
-            }' > /dev/null
-          echo "qBittorrent gekoppeld aan Radarr."
-        fi
+          if ! curl -sf "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" | grep -q "qBittorrent"; then
+            curl -sf -X POST "http://service1_radarr:7878$${RADARR_PATH}/api/v3/downloadclient?apikey=$${RADARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "enable": true,
+                "protocol": "torrent",
+                "priority": 1,
+                "name": "qBittorrent",
+                "implementation": "QBittorrent",
+                "configContract": "QBittorrentSettings",
+                "fields": [
+                  {"name": "host", "value": "service1_qbittorrent"},
+                  {"name": "port", "value": 8081},
+                  {"name": "useSsl", "value": false},
+                  {"name": "urlBase", "value": ""},
+                  {"name": "username", "value": "admin"},
+                  {"name": "password", "value": "adminadmin"},
+                  {"name": "movieCategory", "value": "radarr"}
+                ]
+              }' > /dev/null
+            echo "qBittorrent gekoppeld aan Radarr."
+          fi
 
-        # ==========================================
-        # 2. SONARR CONFIGUREREN
-        # ==========================================
-        if ! curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/rootfolder?apikey=$${SONARR_API_KEY}" | grep -q "/media/tv"; then
-          curl -sf -X POST "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/rootfolder?apikey=$${SONARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{"path":"/media/tv"}' > /dev/null
-          echo "Sonarr rootfolder /media/tv toegevoegd."
-        fi
+          # ==========================================
+          # 2. SONARR CONFIGUREREN
+          # ==========================================
+          if ! curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/rootfolder?apikey=$${SONARR_API_KEY}" | grep -q "/media/tv"; then
+            curl -sf -X POST "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/rootfolder?apikey=$${SONARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{"path":"/media/tv"}' > /dev/null
+            echo "Sonarr rootfolder /media/tv toegevoegd."
+          fi
 
-        if ! curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/downloadclient?apikey=$${SONARR_API_KEY}" | grep -q "qBittorrent"; then
-          curl -sf -X POST "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/downloadclient?apikey=$${SONARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "enable": true,
-              "protocol": "torrent",
-              "priority": 1,
-              "name": "qBittorrent",
-              "implementation": "QBittorrent",
-              "configContract": "QBittorrentSettings",
-              "fields": [
-                {"name": "host", "value": "service1_qbittorrent"},
-                {"name": "port", "value": 8081},
-                {"name": "useSsl", "value": false},
-                {"name": "urlBase", "value": ""},
-                {"name": "username", "value": "admin"},
-                {"name": "password", "value": "adminadmin"},
-                {"name": "tvCategory", "value": "sonarr"}
-              ]
-            }' > /dev/null
-          echo "qBittorrent gekoppeld aan Sonarr."
-        fi
+          if ! curl -sf "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/downloadclient?apikey=$${SONARR_API_KEY}" | grep -q "qBittorrent"; then
+            curl -sf -X POST "http://service1_sonarr:8989$${SONARR_PATH}/api/v3/downloadclient?apikey=$${SONARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "enable": true,
+                "protocol": "torrent",
+                "priority": 1,
+                "name": "qBittorrent",
+                "implementation": "QBittorrent",
+                "configContract": "QBittorrentSettings",
+                "fields": [
+                  {"name": "host", "value": "service1_qbittorrent"},
+                  {"name": "port", "value": 8081},
+                  {"name": "useSsl", "value": false},
+                  {"name": "urlBase", "value": ""},
+                  {"name": "username", "value": "admin"},
+                  {"name": "password", "value": "adminadmin"},
+                  {"name": "tvCategory", "value": "sonarr"}
+                ]
+              }' > /dev/null
+            echo "qBittorrent gekoppeld aan Sonarr."
+          fi
 
-        # ==========================================
-        # 3. PROWLARR KOPPELEN AAN RADARR & SONARR
-        # ==========================================
-        if ! curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" | grep -q "Radarr"; then
-          curl -sf -X POST "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"syncLevel\": \"fullSync\",
-              \"name\": \"Radarr\",
-              \"implementation\": \"Radarr\",
-              \"configContract\": \"RadarrSettings\",
-              \"fields\": [
-                {\"name\": \"prowlarrUrl\", \"value\": \"http://service1_prowlarr:9696$${PROWLARR_PATH}\"},
-                {\"name\": \"baseUrl\", \"value\": \"http://service1_radarr:7878$${RADARR_PATH}\"},
-                {\"name\": \"apiKey\", \"value\": \"$${RADARR_API_KEY}\"},
-                {\"name\": \"syncCategories\", \"value\":}
-              ]
-            }" > /dev/null
-          echo "Radarr gekoppeld aan Prowlarr."
-        fi
+          # ==========================================
+          # 3. PROWLARR KOPPELEN AAN RADARR & SONARR
+          # ==========================================
+          if ! curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" | grep -q "Radarr"; then
+            curl -sf -X POST "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"syncLevel\": \"fullSync\",
+                \"name\": \"Radarr\",
+                \"implementation\": \"Radarr\",
+                \"configContract\": \"RadarrSettings\",
+                \"fields\": [
+                  {\"name\": \"prowlarrUrl\", \"value\": \"http://service1_prowlarr:9696$${PROWLARR_PATH}\"},
+                  {\"name\": \"baseUrl\", \"value\": \"http://service1_radarr:7878$${RADARR_PATH}\"},
+                  {\"name\": \"apiKey\", \"value\": \"$${RADARR_API_KEY}\"},
+                  {\"name\": \"syncCategories\", \"value\":}
+                ]
+              }" > /dev/null
+            echo "Radarr gekoppeld aan Prowlarr."
+          fi
 
-        if ! curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" | grep -q "Sonarr"; then
-          curl -sf -X POST "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"syncLevel\": \"fullSync\",
-              \"name\": \"Sonarr\",
-              \"implementation\": \"Sonarr\",
-              \"configContract\": \"SonarrSettings\",
-              \"fields\": [
-                {\"name\": \"prowlarrUrl\", \"value\": \"http://service1_prowlarr:9696$${PROWLARR_PATH}\"},
-                {\"name\": \"baseUrl\", \"value\": \"http://service1_sonarr:8989$${SONARR_PATH}\"},
-                {\"name\": \"apiKey\", \"value\": \"$${SONARR_API_KEY}\"},
-                {\"name\": \"syncCategories\", \"value\":}
-              ]
-            }" > /dev/null
-          echo "Sonarr gekoppeld aan Prowlarr."
-        fi
+          if ! curl -sf "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" | grep -q "Sonarr"; then
+            curl -sf -X POST "http://service1_prowlarr:9696$${PROWLARR_PATH}/api/v1/applications?apikey=$${PROWLARR_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"syncLevel\": \"fullSync\",
+                \"name\": \"Sonarr\",
+                \"implementation\": \"Sonarr\",
+                \"configContract\": \"SonarrSettings\",
+                \"fields\": [
+                  {\"name\": \"prowlarrUrl\", \"value\": \"http://service1_prowlarr:9696$${PROWLARR_PATH}\"},
+                  {\"name\": \"baseUrl\", \"value\": \"http://service1_sonarr:8989$${SONARR_PATH}\"},
+                  {\"name\": \"apiKey\", \"value\": \"$${SONARR_API_KEY}\"},
+                  {\"name\": \"syncCategories\", \"value\":}
+                ]
+              }" > /dev/null
+            echo "Sonarr gekoppeld aan Prowlarr."
+          fi
 
-        # ==========================================
-        # 4. JELLYFIN WIZARD AFRONDEN
-        # ==========================================
-        if curl -sf "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Configuration" | grep -q '"IsStartupWizardCompleted":false'; then
-          curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Configuration" \
-            -H "Content-Type: application/json" \
-            -d '{"UICulture":"nl-BE","MetadataCountryCode":"BE","PreferredMetadataLanguage":"nl"}' > /dev/null
-          curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/User" \
-            -H "Content-Type: application/json" \
-            -d "{\"Name\":\"$${ADMIN_USER}\",\"Password\":\"$${ADMIN_PASS}\"}" > /dev/null
-          curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Complete" > /dev/null
-          echo "Jellyfin admin-account ($${ADMIN_USER}) aangemaakt."
-        fi
+          # ==========================================
+          # 4. JELLYFIN WIZARD AFRONDEN
+          # ==========================================
+          if curl -sf "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Configuration" | grep -q '"IsStartupWizardCompleted":false'; then
+            curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Configuration" \
+              -H "Content-Type: application/json" \
+              -d '{"UICulture":"nl-BE","MetadataCountryCode":"BE","PreferredMetadataLanguage":"nl"}' > /dev/null
+            curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/User" \
+              -H "Content-Type: application/json" \
+              -d "{\"Name\":\"$${ADMIN_USER}\",\"Password\":\"$${ADMIN_PASS}\"}" > /dev/null
+            curl -sf -X POST "http://service1_jellyfin:8096$${JELLYFIN_PATH}/Startup/Complete" > /dev/null
+            echo "Jellyfin admin-account ($${ADMIN_USER}) aangemaakt."
+          fi
 
-        # ==========================================
-        # 5. JELLYSEERR KOPPELEN AAN JELLYFIN, RADARR & SONARR
-        # ==========================================
-        if curl -sf "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/settings/public" | grep -q '"initialized":false'; then
-          # Inloggen met Jellyfin credentials & sessie-cookie opslaan
-          curl -sf -c /tmp/cookies.txt -X POST "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/auth/jellyfin" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"username\": \"$${ADMIN_USER}\",
-              \"password\": \"$${ADMIN_PASS}\",
-              \"hostname\": \"service1_jellyfin\",
-              \"port\": 8096,
-              \"useSsl\": false,
-              \"urlBase\": \"$${JELLYFIN_PATH}\",
-              \"serverType\": 2
-            }" > /dev/null
+          # ==========================================
+          # 5. JELLYSEERR KOPPELEN AAN JELLYFIN, RADARR & SONARR
+          # ==========================================
+          if curl -sf "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/settings/public" | grep -q '"initialized":false'; then
+            # Inloggen met Jellyfin credentials & sessie-cookie opslaan
+            curl -sf -c /tmp/cookies.txt -X POST "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/auth/jellyfin" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"username\": \"$${ADMIN_USER}\",
+                \"password\": \"$${ADMIN_PASS}\",
+                \"hostname\": \"service1_jellyfin\",
+                \"port\": 8096,
+                \"useSsl\": false,
+                \"urlBase\": \"$${JELLYFIN_PATH}\",
+                \"serverType\": 2
+              }" > /dev/null
 
-          # Radarr toevoegen aan Jellyseerr
-          curl -sf -b /tmp/cookies.txt -X POST "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/settings/radarr" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"name\": \"Radarr\",
-              \"hostname\": \"service1_radarr\",
-              \"port\": 7878,
-              \"apiKey\": \"$${RADARR_API_KEY}\",
-              \"useSsl\": false,
-              \"baseUrl\": \"$${RADARR_PATH}\",
-              \"activeProfileId\": 1,
-              \"activeProfileName\": \"Any\",
-              \"activeDirectory\": \"/media/movies\",
-              \"is4k\": false,
-              \"minimumAvailability\": \"released\",
+            # Radarr toevoegen aan Jellyseerr
+            curl -sf -b /tmp/cookies.txt -X POST "http://service1_jellyseerr:5055$${JELLYSEERR_PATH}/api/v1/settings/radarr" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"name\": \"Radarr\",
+                \"hostname\": \"service1_radarr\",
+                \"port\": 7878,
+                \"apiKey\": \"$${RADARR_API_KEY}\",
+                \"useSsl\": false,
+                \"baseUrl\": \"$${RADARR_PATH}\",
+                \"activeProfileId\": 1,
+                \"activeProfileName\": \"Any\",
+                \"activeDirectory\": \"/media/movies\",
+                \"is4k\": false,
+                \"minimumAvailability\": \"released\",
     seerr:
         image: ghcr.io/seerr-team/seerr:latest
         container_name: service1_seerr
