@@ -6,8 +6,6 @@ include:
   - stacks/dashboard.yml
 
 services:
-<<<<<<< HEAD
-=======
 
   authentik-db:
     image: postgres:16-alpine
@@ -81,9 +79,6 @@ services:
     networks:
       - auth-db-net
 
-
-
->>>>>>> 3e2414b (authentikate werkt nu bij domeinnamen)
   traefik:
     image: traefik:latest
     container_name: traefik_proxy
