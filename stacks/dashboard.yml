@@ -6,15 +6,9 @@ services:
           - ../apps/dashboard/index.html:/usr/share/nginx/html/index.html:ro
           - ../apps/dashboard/config.js.template:/etc/nginx/templates/config.js.template:ro
         networks:
-          - proxy-net
+          - dash-net
         labels:
           - "traefik.enable=true"
-          - "traefik.http.routers.dashboard.rule=Host(`${DOMAIN}`) && PathPrefix(`/`)"
-          - "traefik.http.routers.dashboard.entrypoints=websecure"
-          - "traefik.http.routers.dashboard.tls=true"
-          - "traefik.http.routers.dashboard.priority=1"
-          - "traefik.http.services.dashboard.loadbalancer.server.port=80"
-
           - "traefik.http.routers.dashboard.rule=Host(`dashboard.${DOMAIN}`)"
           - "traefik.http.routers.dashboard.entrypoints=websecure"
           - "traefik.http.routers.dashboard.tls=true"
@@ -24,9 +18,8 @@ services:
           - "traefik.http.services.dashboardip.loadbalancer.server.port=80"
           - "traefik.http.routers.dashboard.middlewares=authentik-auth@docker"
           - traefik.docker.network=dash-net
-
         environment:
-          - DOMAIN=${DOMAIN:-192.168.0.213}
+          - DOMAIN=${IP}
           - VAULT_PATH=${VAULT_PATH}
           - QBIT_PATH=${QBIT_PATH}
           - SONARR_PATH=${SONARR_PATH}
@@ -38,3 +31,8 @@ services:
           - MINIATURES_APP_PATH=${MINIATURES_APP_PATH}
         command: >
           sh -c "apk add --no-cache gettext >/dev/null 2>&1 && envsubst < /etc/nginx/templates/config.js.template > /usr/share/nginx/html/config.js && exec nginx -g 'daemon off;'"
+          networks:
+networks:    
+    dash-net:
+      name: dash-net
+      driver: bridge
