@@ -4,6 +4,7 @@ include:
   - stacks/nextcloud.yml
   - stacks/vaultwarden.yml
   - stacks/dashboard.yml
+  - stacks/backup.yml
 
 services:
 
