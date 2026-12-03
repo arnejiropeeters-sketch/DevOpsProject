@@ -51,10 +51,11 @@ services:
       - "traefik.http.services.nextcloudip.loadbalancer.server.port=80"
       - "traefik.http.routers.nextcloudip.tls=true"
       - "traefik.docker.network=cloud-net"
-      # - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.${DOMAIN}`)"
-      # - "traefik.http.routers.nextcloud.entrypoints=websecure"
-      # - "traefik.http.routers.nextcloud.tls=true"
-      # - "traefik.http.services.nextcloud.loadbalancer.server.port=80"
+      - "traefik.http.routers.nextcloud.middlewares=authentik-auth@docker"
+      - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.${DOMAIN}`)"
+      - "traefik.http.routers.nextcloud.entrypoints=websecure"
+      - "traefik.http.routers.nextcloud.tls=true"
+      - "traefik.http.services.nextcloud.loadbalancer.server.port=80"
 
     networks:
       - cloud-net

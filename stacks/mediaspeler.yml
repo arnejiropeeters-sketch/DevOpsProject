@@ -68,7 +68,6 @@
                 - "traefik.http.middlewares.strip-seerr.stripprefix.prefixes=/seerr"
                 - "traefik.http.routers.seerr.middlewares=strip-seerr"
                 - "traefik.http.routers.seerrip.tls=true"
-                - "traefik.http.routers.seerr-extra.rule=Host(`${DOMAIN}`) && PathPrefix(`/seerr`)"
                 # 2. Root-paden router voor Next.js assets, API en /login redirect (zonder stripprefix)
                 - "traefik.http.routers.seerr-root.rule=Host(`${IP}`) && (PathPrefix(`/login`) || PathPrefix(`/_next`) || PathPrefix(`/api/v1`) || PathPrefix(`/images`) || PathPrefix(`/avatarproxy`) || Path(`/manifest.json`) || Path(`/sw.js`) || Path(`/offline`) || Path(`/setup`))"
                 - "traefik.http.routers.seerr-root.entrypoints=websecure"
@@ -227,6 +226,7 @@
        - "traefik.http.routers.jellyfin.entrypoints=websecure"
        - "traefik.http.routers.jellyfin.tls=true"
        - traefik.http.services.jellyfin.loadbalancer.server.port=8096
+       - "traefik.http.routers.jellyfin.middlewares=authentik-auth@docker"
 
       networks:
         - media-net

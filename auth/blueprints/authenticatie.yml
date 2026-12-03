@@ -76,6 +76,7 @@ entries:
       mode: forward_single
       external_host: https://database.domein
 
+
   - model: authentik_core.application
     state: present
     identifiers:
@@ -127,3 +128,17 @@ entries:
       name: Vaultwarden
       slug: vaultwarden
       provider: !KeyOf provider-vaultwarden
+
+  - model: authentik_outposts.outpost
+    state: present
+    identifiers:
+      name: authentik Embedded Outpost
+    attrs:
+      type: proxy
+      providers:
+        - !KeyOf provider-dashboard
+        - !KeyOf provider-jellyfin
+        - !KeyOf provider-seerr
+        - !KeyOf provider-databasewebsite
+        - !KeyOf provider-nextcloud
+        - !KeyOf provider-vaultwarden
