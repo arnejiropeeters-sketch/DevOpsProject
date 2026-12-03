@@ -49,7 +49,7 @@ services:
       - auth-db-net
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=cloud-net"
+      - "traefik.docker.network=proxy-net"
       - "traefik.http.routers.authentik.rule=Host(`auth.${DOMAIN}`)"
       - "traefik.http.routers.authentik.entrypoints=websecure"
       - "traefik.http.routers.authentik.tls=true"
@@ -102,6 +102,11 @@ services:
       - ./certs:/etc/traefik/certs:ro
     networks:
       - proxy-net
+      - dash-net
+      - media-net
+      - vault-net
+      - miniweb-net
+      - cloud-net
       
 
 

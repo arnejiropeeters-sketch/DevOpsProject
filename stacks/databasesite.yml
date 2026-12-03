@@ -40,17 +40,20 @@ services:
         - POSTGRES_DB=${POSTGRES_DB}
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.databasewebsite.rule=Host(`${IP}`) && PathPrefix(`${MINIATURES_APP_PATH}`)"
+        - "traefik.http.routers.databasewebsite.rule=Host(`miniapp.${DOMAIN}`)"
         - "traefik.http.routers.databasewebsite.entrypoints=websecure"
         - "traefik.http.middlewares.strip-databasewebsite.stripprefix.prefixes=${MINIATURES_APP_PATH}"
         - "traefik.http.routers.databasewebsite.middlewares=strip-databasewebsite"
         - "traefik.http.services.databasewebsite.loadbalancer.server.port=3000"
         - "traefik.http.routers.databasewebsite.tls=true"
+        - "traefik.http.routers.databasewebsite.middlewares=authentik-auth@docker"
       networks:
-        - proxy-net
+        - miniweb-net
         - database-net
 
 networks:
+  miniweb-net:
+    driver: bridge
   database-net:
     name: database-net
     internal: true

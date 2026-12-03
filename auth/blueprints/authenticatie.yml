@@ -1,4 +1,4 @@
-﻿version: 1
+version: 1
 metadata:
   name: DevOps Stack ForwardAuth
 entries:
@@ -74,7 +74,7 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       mode: forward_single
-      external_host: https://database.arne-peeters.be
+      external_host: https://miniapp.arne-peeters.be
 
   - model: authentik_core.application
     state: present
@@ -127,3 +127,17 @@ entries:
       name: Vaultwarden
       slug: vaultwarden
       provider: !KeyOf provider-vaultwarden
+
+  - model: authentik_outposts.outpost
+    state: present
+    identifiers:
+      name: authentik Embedded Outpost
+    attrs:
+      type: proxy
+      providers:
+        - !KeyOf provider-dashboard
+        - !KeyOf provider-jellyfin
+        - !KeyOf provider-seerr
+        - !KeyOf provider-databasewebsite
+        - !KeyOf provider-nextcloud
+        - !KeyOf provider-vaultwarden
