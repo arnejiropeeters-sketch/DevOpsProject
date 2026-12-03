@@ -12,3 +12,4 @@ certs/local.crt
 certs/local.key
 service4/
 auth/
+backups/

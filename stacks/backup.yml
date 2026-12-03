@@ -1,0 +1,50 @@
+services:
+  backup:
+    image: postgres:16-alpine
+    container_name: stack_backup
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Brussels
+      - AUTH_DB_USER=${AUTH_DB_USER}
+      - AUTH_DB_NAME=${AUTH_DB_NAME}
+      - AUTH_DB_PASSWORD=${AUTH_DB_PASSWORD}
+    volumes:
+      - ../backups:/backups
+      - ../.env:/source/.env:ro
+      - ../docker-compose.yml:/source/docker-compose.yml:ro
+      - ../stacks:/source/stacks:ro
+      - ../certs:/source/certs:ro
+      - ../auth/blueprints:/source/auth/blueprints:ro
+      - ../auth/media:/source/auth/media:ro
+      # Voeg hier ook je Vaultwarden-, Nextcloud- en *arr-configmappen toe:
+      # - ./vaultwarden:/source/vaultwarden:ro
+      # - ./nextcloud/config:/source/nextcloud/config:ro
+      # - ./service1/config:/source/service1/config:ro
+    networks:
+      - auth-db-net
+      - database-net
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        cat << 'EOF' > /usr/local/bin/run-backup.sh
+        #!/bin/sh
+        set -e
+        TIMESTAMP=$(date +"%Y-%m-%d_%H-%M")
+        TMP_DIR="/tmp/backup_$${TIMESTAMP}"
+        mkdir -p "$${TMP_DIR}/db"
+
+        # 1. Consistente PostgreSQL-dump van Authentik
+        PGPASSWORD="$${AUTH_DB_PASSWORD}" pg_dump -h auth_postgres -U "$${AUTH_DB_USER}" "$${AUTH_DB_NAME}" > "$${TMP_DIR}/db/authentik.sql"
+
+        # 2. Configs, .env en applicatiedata inpakken in één archief
+        tar -czf "/backups/devops_backup_$${TIMESTAMP}.tar.gz" -C "$${TMP_DIR}" db -C /source .
+
+        # 3. Tijdelijke bestanden weggooien en backups ouder dan 7 dagen opruimen
+        rm -rf "$${TMP_DIR}"
+        find /backups -name "devops_backup_*.tar.gz" -mtime +7 -delete
+        echo "[$$(date)] Backup geslaagd: devops_backup_$${TIMESTAMP}.tar.gz"
+        EOF
+        chmod +x /usr/local/bin/run-backup.sh
+        echo "0 3 * * * /usr/local/bin/run-backup.sh >> /proc/1/fd/1 2>&1" > /etc/crontabs/root
+        crond -f -l 2
