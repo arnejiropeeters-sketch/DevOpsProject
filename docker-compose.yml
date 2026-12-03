@@ -44,7 +44,7 @@ services:
       - ./auth/custom-templates:/templates
       - ./auth/blueprints:/blueprints/custom
     networks:
-      - cloud-net
+      - proxy-net
       - auth-db-net
     labels:
       - "traefik.enable=true"
@@ -105,6 +105,8 @@ services:
 
 
 networks:
+  auth-db-net:
+    driver: bridge
   proxy-net:
     name: proxy-net
     driver: bridge
