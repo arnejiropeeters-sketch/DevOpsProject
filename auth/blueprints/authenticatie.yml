@@ -70,7 +70,7 @@ entries:
     slug: jellyfin
     provider: !KeyOf provider-jellyfin
 
-<<<<<<< HEAD
+
   - model: authentik_providers_proxy.proxyprovider
     state: present
     identifiers:
@@ -81,18 +81,7 @@ entries:
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       mode: forward_single
       external_host: https://seerr.domein
-=======
-- model: authentik_providers_proxy.proxyprovider
-  state: present
-  identifiers:
-    name: provider-seerr
-  id: provider-seerr
-  attrs:
-    authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
-    invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-    mode: forward_single
-    external_host: https://seerr.arne-peeters.be
->>>>>>> e8aa355 (laatste aanpassingen aan het dashboard en versies)
+
 
 - model: authentik_core.application
   state: present
@@ -174,7 +163,7 @@ entries:
   attrs:
     type: proxy
     config:
-      authentik_host: https://auth.arne-peeters.be
+      authentik_host: https://auth.domein
     providers:
       - !KeyOf provider-dashboard
       - !KeyOf provider-jellyfin
