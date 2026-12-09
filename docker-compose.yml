@@ -53,7 +53,6 @@ services:
       - "traefik.http.routers.authentik.rule=Host(`auth.${DOMAIN}`)"
       - "traefik.http.routers.authentik.entrypoints=websecure"
       - "traefik.http.routers.authentik.tls=true"
-      - "traefik.http.services.authentik.loadbalancer.server.port=9000"
       # Centrale forwardAuth-middleware voor andere services
       - "traefik.http.middlewares.authentik-auth.forwardauth.address=http://authentik_server:9000/outpost.goauthentik.io/auth/traefik"
       - "traefik.http.middlewares.authentik-auth.forwardauth.trustForwardHeader=true"

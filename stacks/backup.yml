@@ -12,12 +12,11 @@ services:
       - ../backups:/backups
       - ../.env:/source/.env:ro
       - ../certs:/source/certs:ro
-      - ../auth/blueprints:/source/auth/blueprints:ro
-      - ../auth/media:/source/auth/media:ro
-      - ./service1:/source/vaulservice1:ro
-      - ./service2:/source/vaulservice2:ro
-      - ./service3:/source/vaulservice3:ro
-      - ./service4:/source/vaulservice4:ro
+      - ../auth/:/source/auth:ro
+      - ./service1:/source/service1:ro
+      - ./service2:/source/service2:ro
+      - ./service3:/source/service3:ro
+      - ./service4:/source/service4:ro
     networks:
       - auth-db-net
       - database-net
