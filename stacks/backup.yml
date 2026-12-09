@@ -11,15 +11,13 @@ services:
     volumes:
       - ../backups:/backups
       - ../.env:/source/.env:ro
-      - ../docker-compose.yml:/source/docker-compose.yml:ro
-      - ../stacks:/source/stacks:ro
       - ../certs:/source/certs:ro
       - ../auth/blueprints:/source/auth/blueprints:ro
       - ../auth/media:/source/auth/media:ro
-      # Voeg hier ook je Vaultwarden-, Nextcloud- en *arr-configmappen toe:
-      # - ./vaultwarden:/source/vaultwarden:ro
-      # - ./nextcloud/config:/source/nextcloud/config:ro
-      # - ./service1/config:/source/service1/config:ro
+      - ./service1:/source/vaulservice1:ro
+      - ./service2:/source/vaulservice2:ro
+      - ./service3:/source/vaulservice3:ro
+      - ./service4:/source/vaulservice4:ro
     networks:
       - auth-db-net
       - database-net

@@ -1,12 +1,13 @@
 services:
     vaultwarden:
-        image: vaultwarden/server:latest
+        image: vaultwarden/server:1.37.5
         container_name: service4_vaultwarden
         environment:
           - TZ=Europe/Brussels
           - DOMAIN=https://vaultwarden.${DOMAIN}
           #pas dit aan na inlog naar SIGNUPS_ALLOWED=false
           - SIGNUPS_ALLOWED=true
+          
         volumes:
           - ../service4/vaultwarden/data:/data
         networks:

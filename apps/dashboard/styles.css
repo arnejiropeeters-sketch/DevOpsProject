@@ -1,0 +1,258 @@
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --card: #162032;
+  --border: #26354d;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --code-bg: #080d19;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --purple: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top right, #132238 0%, var(--bg) 50%);
+  color: var(--text);
+  line-height: 1.65;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem);
+}
+
+.container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+
+header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+nav.toc {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+nav.toc a {
+  text-decoration: none;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+nav.toc a:hover {
+  background: rgba(34, 211, 238, 0.22);
+}
+
+section.chapter {
+  margin-bottom: 3rem;
+}
+
+section.chapter > h1 {
+  font-size: 1.65rem;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+article.service-card,
+.deployment-box,
+.figure-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+article.service-card h2,
+.figure-card h2 {
+  margin: 0 0 1rem 0;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+article.service-card h3 {
+  margin: 1.1rem 0 0.35rem 0;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+article.service-card p,
+.deployment-box p,
+.figure-card p {
+  margin: 0 0 0.75rem 0;
+}
+
+article.service-card p:last-child,
+.deployment-box p:last-child,
+.figure-card p:last-child {
+  margin-bottom: 0;
+}
+
+.deployment-box h3 {
+  margin-top: 1.6rem;
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--code-bg);
+  color: #67e8f9;
+  padding: 0.15rem 0.4rem;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  margin: 1rem 0;
+}
+
+ol,
+ul {
+  padding-left: 1.35rem;
+}
+
+ol li,
+ul li {
+  margin-bottom: 0.65rem;
+}
+
+.sub {
+  color: #94a3b8;
+  font-size: 0.92rem;
+  margin-bottom: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+a.card {
+  display: block;
+  padding: 1.15rem;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #f8fafc;
+  text-decoration: none;
+  border: 1px solid #334155;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+a.card:hover {
+  border-color: #38bdf8;
+  background: #273549;
+  transform: translateY(-2px);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  margin-bottom: 0.5rem;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 0.3rem;
+}
+
+.url {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  word-break: break-all;
+}
+
+.figure-wrap {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+
+.figure-caption {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.note-box {
+  background: rgba(34, 211, 238, 0.07);
+  border-left: 3px solid var(--accent);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1rem 0;
+  font-size: 0.94rem;
+}
+
+table.config-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+table.config-table th,
+table.config-table td {
+  border: 1px solid var(--border);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+}
+
+table.config-table th {
+  background: var(--surface);
+  color: var(--accent);
+}

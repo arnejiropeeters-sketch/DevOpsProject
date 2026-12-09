@@ -1,6 +1,6 @@
-  # ==========================================
-  # SERVICE 2: website met database
-  # ==========================================
+# ==========================================
+# SERVICE 2: website met database
+# ==========================================
 services:
   postgres:
     image: postgres:16-alpine
@@ -20,43 +20,38 @@ services:
     networks:
       - database-net
 
-
-
   databasewebsite:
-      build:
-        context: ../apps/databasewebsite
-        dockerfile: Dockerfile
-      image: databasewebsite:local
-      container_name: service2_databasewebsite
-      restart: unless-stopped
-      depends_on:
-        postgres:
-          condition: service_healthy
-      environment:
-        - DB_HOST=service2_postgres
-        - DB_PORT=5432
-        - POSTGRES_USER=${POSTGRES_USER}
-        - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-        - POSTGRES_DB=${POSTGRES_DB}
-      labels:
-        - "traefik.enable=true"
-        - "traefik.http.routers.databasewebsite.rule=Host(`miniapp.${DOMAIN}`)"
-        - "traefik.http.routers.databasewebsite.entrypoints=websecure"
-        - "traefik.http.middlewares.strip-databasewebsite.stripprefix.prefixes=${MINIATURES_APP_PATH}"
-        - "traefik.http.routers.databasewebsite.middlewares=strip-databasewebsite"
-        - "traefik.http.services.databasewebsite.loadbalancer.server.port=3000"
-        - "traefik.http.routers.databasewebsite.tls=true"
-        - "traefik.http.routers.databasewebsite.middlewares=authentik-auth@docker"
-      networks:
-        - miniweb-net
-        - database-net
+    build:
+      context: ../apps/databasewebsite
+      dockerfile: Dockerfile
+    image: databasewebsite:local
+    container_name: service2_databasewebsite
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB_HOST=service2_postgres
+      - DB_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=miniweb-net"
+      - "traefik.http.routers.databasewebsite.rule=Host(`miniapp.${DOMAIN}`)"
+      - "traefik.http.routers.databasewebsite.entrypoints=websecure"
+      - "traefik.http.routers.databasewebsite.tls=true"
+      - "traefik.http.routers.databasewebsite.middlewares=authentik-auth@docker"
+    networks:
+      - miniweb-net
+      - database-net
 
 networks:
   miniweb-net:
+    name: miniweb-net
     driver: bridge
   database-net:
     name: database-net
     internal: true
     driver: bridge
-
-    
