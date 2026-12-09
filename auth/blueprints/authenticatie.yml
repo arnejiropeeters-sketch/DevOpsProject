@@ -36,7 +36,6 @@ entries:
     slug: dashboard
     provider: !KeyOf provider-dashboard
 
-<<<<<<< HEAD
   - model: authentik_providers_proxy.proxyprovider
     state: present
     identifiers:
@@ -47,18 +46,7 @@ entries:
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       mode: forward_single
       external_host: https://jellyfin.domein
-=======
-- model: authentik_providers_proxy.proxyprovider
-  state: present
-  identifiers:
-    name: provider-jellyfin
-  id: provider-jellyfin
-  attrs:
-    authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
-    invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-    mode: forward_single
-    external_host: https://jellyfin.arne-peeters.be
->>>>>>> e8aa355 (laatste aanpassingen aan het dashboard en versies)
+
 
 - model: authentik_core.application
   state: present
