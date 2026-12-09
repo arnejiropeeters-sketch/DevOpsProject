@@ -361,12 +361,15 @@
       <div class="deployment-box">
         <p>De volledige infrastructuur wordt beheerd vanuit de hoofd-<code>docker-compose.yml</code> die via <code>include:</code> alle deelstacks in <code>stacks/*.yml</code> samenbrengt. Volg onderstaande stappen in exacte volgorde bij een nieuwe uitrol.</p>
 
-        <h3>Fase 1: Omgevingsvariabelen, Certificaten &amp; Containers Starten</h3>
+        <h3>Fase 1: Omgevingsvariabelen, Domein in <code>authenticatie.yml</code>, Certificaten &amp; Containers Starten</h3>
         <ol>
           <li>
             <strong><code>.env</code>-bestand aanmaken en invullen:</strong> Kopieer <code>.env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=arne-peeters.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
             <pre>cp .env.example .env
 nano .env</pre>
+          </li>
+          <li>
+            <strong>Domein aanpassen in <code>authenticatie.yml</code> (en <code>blueprint.yml</code>):</strong> Open <code>stacks/authenticatie.yml</code> (en het blueprint-bestand in <code>./auth/blueprints/</code>) en vervang elk voorbeeld- of oud domein door je eigen domeinnaam (bijv. <code>arne-peeters.be</code> of <code>${DOMAIN}</code>), zodat Traefik-routers, <code>AUTHENTIK_HOST</code> en de ForwardAuth-outpost naar het juiste domein verwijzen.
           </li>
           <li>
             <strong>TLS-sleutels en certificaten aanmaken:</strong> Genereer de benodigde sleutels en certificaten en plaats deze in de map <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
