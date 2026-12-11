@@ -162,4 +162,386 @@
             <text x="112" y="108" fill="#94a3b8" font-size="10" text-anchor="middle">Aanvragen door gebruikers</text>
 
             <rect x="265" y="25" width="205" height="125" rx="10" fill="#162032" stroke="#38bdf8" stroke-width="2"/>
-            <text x="367" y="52" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Sonarr &amp; Rad
+            <text x="367" y="52" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Sonarr &amp; Radarr</text>
+            <text x="367" y="72" fill="#e2e8f0" font-size="11" text-anchor="middle">service1_sonarr:8989 (Series)</text>
+            <text x="367" y="90" fill="#e2e8f0" font-size="11" text-anchor="middle">service1_radarr:7878 (Films)</text>
+            <text x="367" y="114" fill="#94a3b8" font-size="10" text-anchor="middle">Root: media/TV &amp; media/movies</text>
+            <text x="367" y="130" fill="#94a3b8" font-size="10" text-anchor="middle">Downloads: media/downloads</text>
+
+            <rect x="545" y="20" width="185" height="62" rx="10" fill="#162032" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="637" y="45" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">Prowlarr</text>
+            <text x="637" y="64" fill="#cbd5e1" font-size="11" text-anchor="middle">service1_prowlarr:9696</text>
+
+            <rect x="545" y="98" width="185" height="68" rx="10" fill="#162032" stroke="#34d399" stroke-width="1.8"/>
+            <text x="637" y="123" fill="#34d399" font-size="13" font-weight="bold" text-anchor="middle">qBittorrent</text>
+            <text x="637" y="141" fill="#cbd5e1" font-size="11" text-anchor="middle">service1_qbittorrent:8081</text>
+            <text x="637" y="157" fill="#94a3b8" font-size="10" text-anchor="middle">Slaat op in media/downloads</text>
+
+            <rect x="780" y="45" width="160" height="85" rx="10" fill="#162032" stroke="#a78bfa" stroke-width="2"/>
+            <text x="860" y="72" fill="#a78bfa" font-size="13" font-weight="bold" text-anchor="middle">Jellyfin</text>
+            <text x="860" y="90" fill="#cbd5e1" font-size="11" text-anchor="middle">service1_jellyfin:8096</text>
+            <text x="860" y="108" fill="#94a3b8" font-size="10" text-anchor="middle">BaseUrl: /service1/jellyfin</text>
+
+            <line x1="200" y1="87" x2="260" y2="87" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="470" y1="62" x2="540" y2="52" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="470" y1="115" x2="540" y2="128" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="730" y1="125" x2="775" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#arr2)"/>
+
+            <rect x="25" y="195" width="915" height="100" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.8"/>
+            <text x="45" y="222" fill="#22d3ee" font-size="13" font-weight="bold">Gedeelde Opslagstructuur (/media)</text>
+            <rect x="45" y="236" width="275" height="44" rx="8" fill="#162032" stroke="#26354d"/>
+            <text x="182" y="256" fill="#f1f5f9" font-size="12" font-weight="bold" text-anchor="middle">media/downloads</text>
+            <text x="182" y="272" fill="#94a3b8" font-size="10" text-anchor="middle">Actieve &amp; voltooide downloads (qBittorrent)</text>
+
+            <rect x="342" y="236" width="275" height="44" rx="8" fill="#162032" stroke="#26354d"/>
+            <text x="479" y="256" fill="#f1f5f9" font-size="12" font-weight="bold" text-anchor="middle">media/movies (of media/films)</text>
+            <text x="479" y="272" fill="#94a3b8" font-size="10" text-anchor="middle">Geïmporteerde films (Radarr → Jellyfin)</text>
+
+            <rect x="640" y="236" width="280" height="44" rx="8" fill="#162032" stroke="#26354d"/>
+            <text x="780" y="256" fill="#f1f5f9" font-size="12" font-weight="bold" text-anchor="middle">media/TV</text>
+            <text x="780" y="272" fill="#94a3b8" font-size="10" text-anchor="middle">Geïmporteerde series (Sonarr → Jellyfin)</text>
+          </svg>
+        </div>
+        <div class="figure-caption">Door alle *arr-containers en qBittorrent op hetzelfde <code>/media</code>-padschema te zetten, verplaatst Docker bestanden ogenblikkelijk zonder dubbel te kopiëren.</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTIE 3: OVERZICHT VAN ALLE DIENSTEN IN DE STACK         -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="diensten">
+      <h1>Diensten</h1>
+
+      <article class="service-card" id="traefik">
+        <h2>Traefik (<code>traefik_proxy</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Traefik is een moderne reverse proxy en load balancer voor containerized omgevingen. Hij luistert naar Docker-labels en dynamic-configbestanden en stuurt binnenkomend HTTP- en HTTPS-verkeer automatisch door naar de juiste container op basis van hostnamen en paden.</p>
+        <h3>Motivatie</h3>
+        <p>In een omgeving met meerdere Compose-stacks en subdomeinen maakt Traefik het mogelijk om nieuwe diensten zonder handmatige proxy-herstarts te ontsluiten op poort <code>443</code> met TLS-certificaten en centrale authenticatie.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Traefik hangt aan <code>proxy-net</code>, <code>dash-net</code>, <code>media-net</code>, <code>vault-net</code>, <code>miniweb-net</code> en <code>cloud-net</code>. HTTP op poort <code>80</code> wordt automatisch omgeleid naar <code>websecure</code> (<code>:443</code>). Certificaten en TLS-instellingen worden ingeladen vanuit <code>./certs:/etc/traefik/certs:ro</code> via <code>--providers.file.filename=/etc/traefik/certs/dynamic.yml</code>.</p>
+      </article>
+
+      <article class="service-card" id="authentik">
+        <h2>Authentik (<code>authentik_server</code> &amp; <code>authentik_worker</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Authentik is een open-source Identity Provider (IdP) en Single Sign-On (SSO) platform dat gebruikersbeheer, authenticatieflows en autorisatie voor alle achterliggende webapplicaties centraliseert.</p>
+        <h3>Motivatie</h3>
+        <p>Door één centrale loginlaag vóór alle diensten te plaatsen via Traefik ForwardAuth (<code>authentik-auth@docker</code>), hoeven afzonderlijke webapps niet rechtstreeks onbeveiligd op het internet te staan en kunnen eindgebruikers zonder superuser-rechten (bijvoorbeeld via een interne groep zoals <code>homelab-users</code>) gecontroleerd toegang krijgen.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Draait met <code>authentik_server</code> (<code>:9000</code>), <code>authentik_worker</code> en een eigen geïsoleerde PostgreSQL-database <code>auth_postgres</code> op <code>auth-db-net</code>. Custom blueprints uit <code>./auth/blueprints</code> worden gemount op <code>/blueprints/custom</code> zodat providers, applicaties en outposts reproduceerbaar geïmporteerd kunnen worden.</p>
+      </article>
+
+      <article class="service-card" id="dashboard">
+        <h2>Dashboard (<code>devops_dashboard</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Het dashboard fungeert als centrale startpagina en technische documentatie voor de volledige DevOps-omgeving, met directe snelkoppelingen naar elk subdomein op basis van <code>DOMAIN</code> uit <code>.env</code>.</p>
+        <h3>Motivatie</h3>
+        <p>Eén overzichtelijke landingspagina voorkomt het onthouden van poortnummers, interne IP-adressen en losse subdomeinen en documenteert tegelijk de netwerk- en setupstappen voor beheer en overdracht.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Draait als lichtgewicht <code>nginx:alpine</code>-container op <code>dash-net</code> achter Traefik op <code>websecure</code> met TLS.</p>
+      </article>
+
+      <article class="service-card" id="miniapp">
+        <h2>Miniaturen Database Applicatie (<code>service2_databasewebsite</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Een zelfgebouwde Node.js-webapplicatie voor het beheren, raadplegen en opslaan van een miniaturencollectie in een relationele PostgreSQL-database.</p>
+        <h3>Motivatie</h3>
+        <p>Demonstreert een volledige custom full-stack applicatie binnen de DevOps-architectuur, inclusief Dockerfile-build, gezondheidscontroles op de database en gescheiden front- en backendnetwerken.</p>
+        <h3>Technische opmerkingen</h3>
+        <p><code>service2_databasewebsite</code> draait op poort <code>3000</code> op <code>miniweb-net</code> (gekoppeld aan Traefik op <code data-sub-text="miniapp">https://miniapp.${DOMAIN}</code> met <code>authentik-auth@docker</code>) en praat via <code>database-net</code> (<code>internal: true</code>) met <code>service2_postgres</code> (<code>postgres:16-alpine</code>).</p>
+      </article>
+
+      <article class="service-card" id="jellyfin">
+        <h2>Jellyfin (<code>service1_jellyfin</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Jellyfin is een open-source mediaserver waarmee films en series worden geïndexeerd, voorzien van metadata en gestreamd naar browsers en clients.</p>
+        <h3>Motivatie</h3>
+        <p>Volledige controle over de eigen mediabibliotheek zonder commerciële abonnementen of externe cloud-accounts.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Bereikbaar via <code data-sub-text="jellyfin">https://jellyfin.${DOMAIN}</code> op poort <code>8096</code> met BaseUrl <code>/service1/jellyfin</code> en interne hostnaam <code>service1_jellyfin</code>.</p>
+      </article>
+
+      <article class="service-card" id="seerr">
+        <h2>Seerr (<code>service1_seerr</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Seerr is de aanvraag- en ontdekkingsinterface waarmee gebruikers nieuwe films en series kunnen opzoeken en aanvragen.</p>
+        <h3>Motivatie</h3>
+        <p>Biedt een gebruiksvriendelijke voorkant bovenop Jellyfin, Sonarr en Radarr zodat aanvragen automatisch in de juiste download- en kwaliteitswachtrij terechtkomen.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Draait op <code data-sub-text="seerr">https://seerr.${DOMAIN}</code> (intern poort <code>5055</code>) en koppelt intern rechtstreeks met <code>service1_jellyfin</code>, <code>service1_sonarr</code> en <code>service1_radarr</code>.</p>
+      </article>
+
+      <article class="service-card" id="nextcloud">
+        <h2>Nextcloud (<code>service3_nextcloud</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Zelf-gehost cloudopslag- en samenwerkingsplatform voor bestanden, synchronisatie, agenda's en documenten.</p>
+        <h3>Motivatie</h3>
+        <p>Volledige eigendom over persoonlijke en projectbestanden op eigen infrastructuur.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Draait op <code data-sub-text="nextcloud">https://nextcloud.${DOMAIN}</code> op <code>cloud-net</code> met een eigen PostgreSQL-database <code>service3_postgres</code> op het geïsoleerde netwerk <code>cloud-db-net</code>.</p>
+      </article>
+
+      <article class="service-card" id="vaultwarden">
+        <h2>Vaultwarden (<code>service4_vaultwarden</code>)</h2>
+        <h3>Algemeen doel</h3>
+        <p>Zelf-gehoste wachtwoordkluis compatibel met officiële Bitwarden-clients en browserextensies.</p>
+        <h3>Motivatie</h3>
+        <p>Veilige opslag van wachtwoorden, API-sleutels en 2FA-geheimen onder eigen beheer over HTTPS.</p>
+        <h3>Technische opmerkingen</h3>
+        <p>Bereikbaar via <code data-sub-text="vaultwarden">https://vaultwarden.${DOMAIN}</code> op <code>vault-net</code> met persistente opslag op <code>../service4/vaultwarden/data:/data</code>.</p>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTIE 4: VOLLEDIGE DEPLOYMENT & SETUP HANDLEIDING        -->
+    <!-- ========================================================= -->
+    <section class="chapter" id="deployment">
+      <h1>Deployment &amp; Stap-voor-Stap Setup</h1>
+      <div class="deployment-box">
+        <p>De volledige infrastructuur wordt beheerd vanuit de hoofd-<code>docker-compose.yml</code> die via <code>include:</code> alle deelstacks in <code>stacks/*.yml</code> samenbrengt. Volg onderstaande stappen in exacte volgorde bij een nieuwe uitrol.</p>
+
+        <h3>Fase 1: Omgevingsvariabelen, Domein in <code>authenticatie.yml</code>, Certificaten, Rechten &amp; Containers Starten</h3>
+        <ol>
+          <li>
+            <strong><code>.env</code>-bestand aanmaken en invullen:</strong> Kopieer <code>.env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=jouw-domein.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
+            <pre>cp .env.example .env
+nano .env</pre>
+          </li>
+          <li>
+            <strong>Domein aanpassen in <code>authenticatie.yml</code> (en <code>blueprint.yml</code>):</strong> Open <code>stacks/authenticatie.yml</code> (en het blueprint-bestand in <code>./auth/blueprints/</code>) en vervang elk voorbeelddomein door <code>${DOMAIN}</code> (of jouw eigen domeinnaam uit <code>.env</code>), zodat Traefik-routers, <code>AUTHENTIK_HOST</code> en de ForwardAuth-outpost naar het juiste domein verwijzen.
+          </li>
+          <li>
+            <strong>TLS-sleutels en certificaten aanmaken:</strong> Genereer de benodigde sleutels en certificaten en plaats deze in de map <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
+          </li>
+          <li>
+            <strong>Bestandsrechten voor Jellyfin-configuratie instellen:</strong> Maak de lokale configuratiemap van Jellyfin aan (pas het pad aan als jouw <code>/config</code>-volume in <code>stacks/mediaspeler.yml</code> anders heet) en geef deze eigenaarschap en schrijfrechten voor de containergebruiker (standaard <code>1000:1000</code>), zodat Jellyfin configuratiebestanden kan aanmaken en bijwerken zonder <em>Permission denied</em>-fouten:
+            <pre>mkdir -p ./service1/jellyfin/config
+sudo chown -R 1000:1000 ./service1/jellyfin/config
+chmod -R 755 ./service1/jellyfin/config</pre>
+          </li>
+          <li>
+            <strong>Configuratie valideren en containers opstarten:</strong> Controleer eerst of alle Compose-bestanden geldig zijn en start daarna de volledige stack op de achtergrond:
+            <pre>docker compose config --quiet
+docker compose up -d</pre>
+          </li>
+        </ol>
+
+        <h3>Fase 2: Authentik Initialiseren &amp; Blueprint Importeren</h3>
+        <ol>
+          <li>
+            <strong>Admin-account aanmaken in Authentik:</strong> Open <a data-subdomain="auth" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://auth.${DOMAIN}</a> in je browser en maak de beheerdersgegevens voor Authentik aan.
+          </li>
+          <li>
+            <strong>Blueprint importeren:</strong> Log in op de Admin Interface van Authentik, ga links in het menu naar <strong>Customize → Blueprints</strong> en importeer/activeer het bestand <code>blueprint.yml</code> (of <code>authenticatie.yml</code>, gemount vanuit <code>./auth/blueprints</code>).
+          </li>
+          <li>
+            <strong>Bereikbaarheid verifiëren:</strong> Zodra de blueprint is toegepast, zijn de providers, applicaties en de ForwardAuth-outpost actief en zijn alle achterliggende subdomeinen bereikbaar achter Authentik-login.
+          </li>
+        </ol>
+
+        <h3>Fase 3: Jellyfin Bibliotheken &amp; Admin-account</h3>
+        <ol>
+          <li>
+            <strong>Admin-account aanmaken:</strong> Open <a data-subdomain="jellyfin" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://jellyfin.${DOMAIN}</a>, doorloop de startwizard en maak je beheerdersaccount aan. <em>(Krijg je een toegangs- of schrijffout op de configuratiebestanden? Herstel dan de rechten op <code>./service1/jellyfin/config</code> met <code>sudo chown -R 1000:1000 ./service1/jellyfin/config</code> en herstart de Jellyfin-container.)</em>
+          </li>
+          <li>
+            <strong>Filmbibliotheek toevoegen:</strong> Voeg een eerste bibliotheek toe met inhoudstype <strong>Films (Movies)</strong> en selecteer als mediamap <code>media/films</code> (of <code>media/movies</code>).
+          </li>
+          <li>
+            <strong>Seriebibliotheek toevoegen:</strong> Voeg een tweede bibliotheek toe met inhoudstype <strong>Series (Shows)</strong> en selecteer als mediamap <code>media/TV</code>.
+          </li>
+          <li>
+            <strong>Metadata-opties instellen &amp; inloggen:</strong> Kies de gewenste metadata-opties, rond de wizard af en log in met je nieuwe Jellyfin-account.
+          </li>
+        </ol>
+
+        <h3>Fase 4: Radarr &amp; Sonarr Basisconfiguratie</h3>
+        <ol>
+          <li>
+            <strong>Eerste toegang en authenticatie:</strong> Bereik Radarr en Sonarr via het interne IP-adres en vul de pop-up in om het verplichte login-account aan te maken.
+          </li>
+          <li>
+            <strong>Root folders toevoegen:</strong> Ga in beide applicaties naar <strong>Settings → Media Management</strong> en klik op <strong>Add Root Folder</strong>:
+            <ul>
+              <li><strong>Radarr:</strong> voeg <code>media/movies</code> én <code>media/downloads</code> toe.</li>
+              <li><strong>Sonarr:</strong> voeg <code>media/TV</code> én <code>media/downloads</code> toe.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>Fase 5: Seerr Koppelen aan Jellyfin, Radarr &amp; Sonarr</h3>
+        <ol>
+          <li>
+            <strong>Jellyfin-server verbinden:</strong> Open <a data-subdomain="seerr" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://seerr.${DOMAIN}</a> en kies voor de <strong>Jellyfin</strong>-server:
+            <table class="config-table">
+              <thead>
+                <tr>
+                  <th>Veld in Seerr</th>
+                  <th>In te vullen waarde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>URL</td>
+                  <td><code>service1_jellyfin</code></td>
+                </tr>
+                <tr>
+                  <td>Base URL</td>
+                  <td><code>/service1/jellyfin</code></td>
+                </tr>
+                <tr>
+                  <td>Accountgegevens</td>
+                  <td>E-mailadres, gebruikersnaam en wachtwoord van de Jellyfin-server</td>
+                </tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            <strong>Radarr en Sonarr connecteren in Seerr:</strong>
+            <ul>
+              <li>Vink bovenaan <strong>Default Server</strong> aan.</li>
+              <li>Kies een herkenbare <strong>Server Name</strong>.</li>
+              <li>Vul als URL <code>service1_radarr</code> (voor Radarr) en <code>service1_sonarr</code> (voor Sonarr) in.</li>
+              <li>Vul de bijbehorende <strong>API Key</strong> uit <code>.env</code> in.</li>
+              <li>Klik op <strong>Test</strong>, kies de gewenste kwaliteit en klik op <strong>Save</strong>.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>Fase 6: Prowlarr Indexers &amp; Applicaties Koppelen</h3>
+        <ol>
+          <li>
+            <strong>Inloggen op Prowlarr:</strong> Connecteer via het IP-adres naar Prowlarr en vul het formulier in om je account aan te maken, net zoals bij Radarr en Sonarr.
+          </li>
+          <li>
+            <strong>Radarr en Sonarr toevoegen onder Applications:</strong> Ga naar <strong>Apps</strong> en klik op het <strong>+</strong>-icoon onder <em>Applications</em>, kies <strong>Radarr</strong> of <strong>Sonarr</strong> en vul in:
+            <table class="config-table">
+              <thead>
+                <tr>
+                  <th>Applicatie</th>
+                  <th>Prowlarr Server</th>
+                  <th>Sonarr / Radarr Server</th>
+                  <th>Authenticatie</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sonarr</strong></td>
+                  <td><code>http://service1_prowlarr:9696</code></td>
+                  <td><code>http://service1_sonarr:8989</code></td>
+                  <td>API Key uit <code>.env</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Radarr</strong></td>
+                  <td><code>http://service1_prowlarr:9696</code></td>
+                  <td><code>http://service1_radarr:7878</code></td>
+                  <td>API Key uit <code>.env</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            <strong>Indexers toevoegen:</strong> Ga bij <strong>Indexers</strong> en voeg de gewenste indexers toe.
+          </li>
+        </ol>
+
+        <h3>Fase 7: qBittorrent Downloadclient Koppelen</h3>
+        <ol>
+          <li>
+            <strong>qBittorrent toevoegen in Sonarr en Radarr:</strong> Ga in Sonarr en Radarr naar <strong>Download Client</strong>, druk op het <strong>+</strong>-icoon en kies <strong>qBittorrent</strong>:
+            <ul>
+              <li><strong>Naam:</strong> maakt niet uit</li>
+              <li><strong>Host:</strong> <code>service1_qbittorrent</code></li>
+              <li><strong>Port:</strong> <code>8081</code></li>
+              <li><strong>Inloggegevens:</strong> gebruikersnaam en wachtwoord uit <code>.env</code></li>
+            </ul>
+          </li>
+          <li>
+            <strong>Downloadlocatie instellen in qBittorrent:</strong> Ga via het IP-adres naar qBittorrent en zet de downloadlocatie op <code>media/downloads</code> zodat Radarr en Sonarr deze kunnen zien.
+          </li>
+        </ol>
+
+        <h3>Fase 8: Nextcloud Initialiseren (Service 3)</h3>
+        <ol>
+          <li>
+            <strong>Beheerdersaccount aanmaken:</strong> Open <a data-subdomain="nextcloud" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://nextcloud.${DOMAIN}</a> in je browser en maak op de startpagina een beheerdersgebruikersnaam en sterk wachtwoord aan.
+          </li>
+          <li>
+            <strong>Databaseverbinding controleren:</strong> Omdat <code>POSTGRES_HOST=nextcloud-db</code>, <code>POSTGRES_DB</code>, <code>POSTGRES_USER</code> en <code>POSTGRES_PASSWORD</code> al via omgevingsvariabelen in <code>stacks/nextcloud.yml</code> zijn ingesteld, rondt Nextcloud de koppeling met <code>service3_postgres</code> automatisch af zonder dat je SQLite hoeft te kiezen.
+          </li>
+          <li>
+            <strong>Aanbevolen apps en startwizard afronden:</strong> Klik op <strong>Installeren</strong>, wacht tot de basisapps zijn geïnstalleerd en controleer onder <strong>Beheerinstellingen → Overzicht</strong> dat de reverse-proxyheaders (<code>OVERWRITEPROTOCOL=https</code>) zonder waarschuwingen actief zijn.
+          </li>
+        </ol>
+
+        <h3>Fase 9: Vaultwarden Account Aanmaken &amp; Registraties Vergrendelen (Service 4)</h3>
+        <ol>
+          <li>
+            <strong>Hoofdaccount registreren:</strong> Open <a data-subdomain="vaultwarden" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://vaultwarden.${DOMAIN}</a>, klik op <strong>Account aanmaken</strong> en registreer je eigen e-mailadres met een sterk hoofdwachtwoord.
+          </li>
+          <li>
+            <strong>Twee-staps-verificatie (2FA) inschakelen:</strong> Log in op je kluis, ga naar <strong>Accountinstellingen → Beveiliging → Twee-staps-login</strong> en activeer een authenticator-app.
+          </li>
+          <li>
+            <strong>Nieuwe registraties blokkeren:</strong> Zodra je eigen account is aangemaakt, zet je in <code>stacks/vaultwarden.yml</code> de variabele <code>SIGNUPS_ALLOWED=false</code> en herstart je de container zodat derden geen accounts meer kunnen aanmaken:
+            <pre>docker compose up -d --force-recreate vaultwarden</pre>
+          </li>
+        </ol>
+
+        <h3>Fase 10 (Optioneel): Radarr &amp; Sonarr Koppelen met Jellyfin</h3>
+        <div class="note-box">
+          Optioneel kun je Radarr en Sonarr verbinden met Jellyfin zodat nieuwe imports direct bij Jellyfin worden gemeld.
+        </div>
+        <ol>
+          <li>
+            <strong>API-sleutels aanmaken in Jellyfin:</strong> Maak voor elke service in Jellyfin onder <strong>Settings → API-sleutels</strong> een aparte sleutel aan.
+          </li>
+          <li>
+            <strong>Connect-koppeling instellen:</strong> Ga in Radarr en Sonarr naar <strong>Connect</strong>, druk op het <strong>+</strong>-icoon, kies <strong>Jellyfin</strong>, vul bij <strong>Host</strong> <code>service1_jellyfin</code> in en plak bij <strong>API Key</strong> de aangemaakte sleutel.
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // Leidt DOMAIN af vanuit de actieve host (die via Traefik/${DOMAIN} uit .env wordt geserveerd)
+      const host = window.location.hostname;
+      let domain = "${DOMAIN}";
+
+      if (host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+        const parts = host.split(".");
+        domain = parts.length > 2 ? parts.slice(1).join(".") : host;
+      }
+
+      document.querySelectorAll(".domain-text").forEach((el) => {
+        el.textContent = domain;
+      });
+
+      const svgLabel = document.getElementById("svg-domain-label");
+      if (svgLabel) {
+        svgLabel.textContent = `HTTPS :443 (*.${domain})`;
+      }
+
+      document.querySelectorAll("[data-subdomain]").forEach((link) => {
+        const sub = link.getAttribute("data-subdomain");
+        const fullUrl = `https://${sub}.${domain}`;
+        link.href = fullUrl;
+        const urlDiv = link.querySelector(".url");
+        if (urlDiv) {
+          urlDiv.textContent = fullUrl;
+        } else {
+          link.textContent = fullUrl;
+        }
+      });
+
+      document.querySelectorAll("[data-sub-text]").forEach((el) => {
+        const sub = el.getAttribute("data-sub-text");
+        el.textContent = `https://${sub}.${domain}`;
+      });
+    })();
+  </script>
+</body>
+</html>
