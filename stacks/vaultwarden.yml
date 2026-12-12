@@ -6,7 +6,7 @@ services:
           - TZ=Europe/Brussels
           - DOMAIN=https://vaultwarden.${DOMAIN}
           #pas dit aan na inlog naar SIGNUPS_ALLOWED=false
-          - SIGNUPS_ALLOWED=true
+          - SIGNUPS_ALLOWED=false
           
         volumes:
           - ../service4/vaultwarden/data:/data
