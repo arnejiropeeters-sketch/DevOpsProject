@@ -284,6 +284,17 @@ De infrastructuur wordt aangestuurd vanuit de hoofd-`docker-compose.yml` die via
 2. **Blueprint importeren/activeren:** Ga in de Authentik Admin Interface naar **Customize → Blueprints** (of **Blauwdrukken**) en importeer/activeer je blueprint uit `./auth/blueprints` (`authenticatie.yml`).
 3. **Werking controleren:** Controleer dat de providers, applicaties en de ForwardAuth-outpost actief zijn en dat de beveiligde subdomeinen doorsturen naar Authentik.
 
+#### Eigen `logo.png` en achtergrondafbeelding via `./auth/media` instellen in Authentik
+
+Omdat `./auth/media` in de Authentik-stack gemount is op `/media`, kun je je eigen bestanden rechtstreeks op de host in de map `media` plaatsen en ze daarna in **Edit Brand** koppelen:
+
+1. **Bestanden in `./auth/media` plaatsen:** Zet je `logo.png` en achtergrondafbeelding (bijv. `background.jpg` of `background.png`) in `./auth/media/public/` op de host (maak de map aan als die nog niet bestaat) en controleer dat de bestanden leesbaar zijn voor de container:
+   ```bash
+   mkdir -p ./auth/media/public
+   cp /pad/naar/logo.png ./auth/media/public/logo.png
+   cp /pad/naar/achtergrond.jpg ./auth/media/public/background.jpg
+   chmod -R 755 ./auth/media
+
 ### Fase 3: Jellyfin Bibliotheken & Admin-account
 
 1. **Startwizard en admin-account:** Open `https://jellyfin.<jouw-domein>` (`https://jellyfin.example.com`) en maak je beheerdersaccount aan.
