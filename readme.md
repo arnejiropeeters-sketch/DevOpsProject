@@ -259,9 +259,9 @@ De infrastructuur wordt aangestuurd vanuit de hoofd-`docker-compose.yml` die via
 
 ### Fase 1: Omgevingsvariabelen, Domein in `authenticatie.yml`, Certificaten, Rechten & Containers Starten
 
-1. **`.env` aanmaken en invullen:** Kopieer `.env.example` naar `.env` in de hoofdmap en vul alle benodigde variabelen in (`DOMAIN=example.com`, database-gebruikers en -wachtwoorden, `AUTHENTIK_SECRET_KEY` en API-keys/inloggegevens voor de media-apps):
+1. **`.env` aanmaken en invullen:** hernoem `.env.example` naar `.env` in de hoofdmap en vul alle benodigde variabelen in (`DOMAIN=example.com`, database-gebruikers en -wachtwoorden, `AUTHENTIK_SECRET_KEY` en API-keys/inloggegevens voor de media-apps):
    ```bash
-   cp .env.example .env
+   mv .env.example .env
    nano .env
    ```
 2. **Domein aanpassen in `authenticatie.yml` (en blueprint):** Controleer `stacks/authenticatie.yml` en het blueprint-bestand in `./auth/blueprints/` (bijv. `authenticatie.yml`) en vervang `example.com` door je eigen domeinnaam (of `${DOMAIN}`), zodat routers, `AUTHENTIK_HOST` en de outpost kloppen.

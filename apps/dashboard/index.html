@@ -304,8 +304,8 @@
         <h3>Fase 1: Omgevingsvariabelen, Domein in <code>authenticatie.yml</code>, Certificaten, Rechten &amp; Containers Starten</h3>
         <ol>
           <li>
-            <strong><code>.env</code>-bestand aanmaken en invullen:</strong> Kopieer <code>.env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=jouw-domein.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
-            <pre>cp .env.example .env
+            <strong><code>.env</code>-bestand aanmaken en invullen:</strong> hernoem <code>.env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=jouw-domein.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
+            <pre>mv env.example .env
 nano .env</pre>
           </li>
           <li>
