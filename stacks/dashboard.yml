@@ -25,3 +25,8 @@ services:
       - "traefik.http.routers.dashboardip.rule=Host(`${IP}`) && PathPrefix(`/`)"
       - "traefik.http.routers.dashboardip.entrypoints=websecure"
       - "traefik.http.routers.dashboardip.tls=true"
+
+networks:
+  dash-net:
+    name: dash-net
+    driver: bridge
