@@ -45,7 +45,7 @@ services:
       - ./auth/media/public/Logo.png:/web/dist/assets/icons/Logocostum2.png:ro
       - ./auth/media/public/achtergrond.jpeg:/web/dist/assets/icons/achtergrond.jpeg:ro
       - ./auth/custom-templates:/templates
-      - ./auth/blueprints/authenticatie.yml:/blueprints/Costum
+      - ./auth/blueprints/authenticatie.yml:/blueprints/authenticatie.yml
     networks:
       - proxy-net
       - auth-db-net
