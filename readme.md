@@ -288,12 +288,9 @@ De infrastructuur wordt aangestuurd vanuit de hoofd-`docker-compose.yml` die via
 
 Omdat `./auth/media` in de Authentik-stack gemount is op `/media`, kun je je eigen bestanden rechtstreeks op de host in de map `media` plaatsen en ze daarna in **Edit Brand** koppelen:
 
-1. **Bestanden in `./auth/media` plaatsen:** Zet je `logo.png` en achtergrondafbeelding (bijv. `background.jpg` of `background.png`) in `./auth/media/public/` op de host (maak de map aan als die nog niet bestaat) en controleer dat de bestanden leesbaar zijn voor de container:
-   ```bash
-   mkdir -p ./auth/media/public
-   cp /pad/naar/logo.png ./auth/media/public/logo.png
-   cp /pad/naar/achtergrond.jpg ./auth/media/public/background.jpg
-   chmod -R 755 ./auth/media
+1. **Bestanden in `./auth/media` plaatsen:** Zet je `logo.png` en achtergrondafbeelding (bijv. `background.jpg` of `background.png`) in `./auth/media/public/` op de host (maak de map aan als die nog niet bestaat) en controleer dat de bestanden leesbaar zijn voor de container
+2. **Bestanden koppelen in brands** ga in het authentik dashboard naar brands en klik op aanpassen en vul bij het logo of afbeelding die je wilt aanpassen het pad zoals het in het yml file staat.
+3. **Tekst op inlogpagina aanpassen** ga naar flows in het authentik dashboard en kies edit en vul de tekst die je wil aanpasen in.
 
 ### Fase 3: Jellyfin Bibliotheken & Admin-account
 
