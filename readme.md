@@ -316,7 +316,7 @@ docker logs traefik --tail 40
 ### Fase 2: Authentik Initialiseren & Blueprint Importeren
 
 1. **Admin-account aanmaken:** Open `https://auth.<jouw-domein>` (in de voorbeelden: `https://auth.example.com`) en stel je beheerdersaccount in.
-2. **Blueprint importeren/activeren:** Ga in de Authentik Admin Interface naar **Customize → Blueprints** (of **Blauwdrukken**) en importeer/activeer je blueprint uit `./auth/blueprints` (`authenticatie.yml`).
+2. **Blueprint importeren/activeren:** Vul eerst je domeinen juist in in authenticatie.yml. Ga dan in de Authentik Admin Interface naar **Customize → Blueprints** (of **Blauwdrukken**) en importeer/activeer je blueprint uit `./auth/blueprints` (`authenticatie.yml`).
 3. **Werking controleren:** Controleer dat de providers, applicaties en de ForwardAuth-outpost actief zijn en dat de beveiligde subdomeinen doorsturen naar Authentik.
 
 #### Eigen `logo.png` en achtergrondafbeelding via `./auth/media` instellen in Authentik
