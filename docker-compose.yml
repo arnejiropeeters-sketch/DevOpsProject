@@ -80,6 +80,7 @@ services:
       - ./auth/media:/data/media
       - ./auth/custom-templates:/templates
       - ./auth/blueprints:/blueprints/custom
+      - ./auth/blueprints/authenticatie.yml:/blueprints/authenticatie.yml
     networks:
       - auth-db-net
 
