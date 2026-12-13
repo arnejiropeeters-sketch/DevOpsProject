@@ -10,7 +10,7 @@
   <div class="container">
     <header>
       <h1>DevOps Stack &amp; Homelab Documentatie</h1>
-      <p>Centraal overzicht van alle zelf-gehoste diensten, netwerkisolatie, authenticatie en de volledige configuratieprocedure voor <code class="domain-text">${DOMAIN}</code> (ingeladen vanuit <code>.env</code>).</p>
+      <p>Centraal overzicht van alle zelf-gehoste diensten, netwerkisolatie, authenticatie en de volledige configuratieprocedure voor <code class="domain-text">example.com</code> (ingeladen vanuit <code>.env</code>).</p>
       <nav class="toc">
         <a href="#links">Snelkoppelingen</a>
         <a href="#architectuur">Architectuur &amp; Figuren</a>
@@ -24,37 +24,37 @@
     <!-- ========================================================= -->
     <section class="chapter" id="links">
       <h1>Links naar alle services</h1>
-      <div class="sub">Directe toegang via HTTPS en Traefik reverse proxy op <code class="domain-text">${DOMAIN}</code> (beveiligd met Authentik SSO).</div>
+      <div class="sub">Directe toegang via HTTPS en Traefik reverse proxy op <code class="domain-text">example.com</code> (beveiligd met Authentik SSO).</div>
       <div class="grid">
         <a class="card" data-subdomain="auth" href="#" target="_blank" rel="noopener">
           <span class="badge">Identity &amp; SSO</span>
           <div class="name">Authentik</div>
-          <div class="url">https://auth.${DOMAIN}</div>
+          <div class="url">https://auth.example.com</div>
         </a>
         <a class="card" data-subdomain="miniapp" href="#" target="_blank" rel="noopener">
           <span class="badge">Service 2 • App</span>
           <div class="name">Miniaturen Database</div>
-          <div class="url">https://miniapp.${DOMAIN}</div>
+          <div class="url">https://miniapp.example.com</div>
         </a>
         <a class="card" data-subdomain="jellyfin" href="#" target="_blank" rel="noopener">
           <span class="badge">Service 1 • Media</span>
           <div class="name">Jellyfin</div>
-          <div class="url">https://jellyfin.${DOMAIN}</div>
+          <div class="url">https://jellyfin.example.com</div>
         </a>
         <a class="card" data-subdomain="seerr" href="#" target="_blank" rel="noopener">
           <span class="badge">Service 1 • Aanvragen</span>
           <div class="name">Seerr</div>
-          <div class="url">https://seerr.${DOMAIN}</div>
+          <div class="url">https://seerr.example.com</div>
         </a>
         <a class="card" data-subdomain="nextcloud" href="#" target="_blank" rel="noopener">
           <span class="badge">Service 3 • Cloud</span>
           <div class="name">Nextcloud</div>
-          <div class="url">https://nextcloud.${DOMAIN}</div>
+          <div class="url">https://nextcloud.example.com</div>
         </a>
         <a class="card" data-subdomain="vaultwarden" href="#" target="_blank" rel="noopener">
           <span class="badge">Service 4 • Password manager</span>
           <div class="name">Vaultwarden</div>
-          <div class="url">https://vaultwarden.${DOMAIN}</div>
+          <div class="url">https://vaultwarden.example.com</div>
         </a>
       </div>
     </section>
@@ -85,7 +85,7 @@
             <rect x="20" y="185" width="160" height="90" rx="12" fill="#162032" stroke="#38bdf8" stroke-width="2"/>
             <text x="100" y="218" fill="#f1f5f9" font-size="14" font-weight="bold" text-anchor="middle">Client / Browser</text>
             <text x="100" y="238" fill="#94a3b8" font-size="11" text-anchor="middle">Cloudflare Tunnel / LAN</text>
-            <text id="svg-domain-label" x="100" y="256" fill="#22d3ee" font-size="11" text-anchor="middle">HTTPS :443 (*.${DOMAIN})</text>
+            <text id="svg-domain-label" x="100" y="256" fill="#22d3ee" font-size="11" text-anchor="middle">HTTPS :443 (*.example.com)</text>
 
             <rect x="235" y="160" width="180" height="140" rx="14" fill="#1e293b" stroke="#22d3ee" stroke-width="2.5"/>
             <text x="325" y="195" fill="#22d3ee" font-size="15" font-weight="bold" text-anchor="middle">Traefik Reverse Proxy</text>
@@ -249,7 +249,7 @@
         <h3>Motivatie</h3>
         <p>Demonstreert een volledige custom full-stack applicatie binnen de DevOps-architectuur, inclusief Dockerfile-build, gezondheidscontroles op de database en gescheiden front- en backendnetwerken.</p>
         <h3>Technische opmerkingen</h3>
-        <p><code>service2_databasewebsite</code> draait op poort <code>3000</code> op <code>miniweb-net</code> (gekoppeld aan Traefik op <code data-sub-text="miniapp">https://miniapp.${DOMAIN}</code> met <code>authentik-auth@docker</code>) en praat via <code>database-net</code> (<code>internal: true</code>) met <code>service2_postgres</code> (<code>postgres:16-alpine</code>).</p>
+        <p><code>service2_databasewebsite</code> draait op poort <code>3000</code> op <code>miniweb-net</code> (gekoppeld aan Traefik op <code data-sub-text="miniapp">https://miniapp.example.com</code> met <code>authentik-auth@docker</code>) en praat via <code>database-net</code> (<code>internal: true</code>) met <code>service2_postgres</code> (<code>postgres:16-alpine</code>).</p>
       </article>
 
       <article class="service-card" id="jellyfin">
@@ -259,7 +259,7 @@
         <h3>Motivatie</h3>
         <p>Volledige controle over de eigen mediabibliotheek zonder commerciële abonnementen of externe cloud-accounts.</p>
         <h3>Technische opmerkingen</h3>
-        <p>Bereikbaar via <code data-sub-text="jellyfin">https://jellyfin.${DOMAIN}</code> op poort <code>8096</code> met BaseUrl <code>/service1/jellyfin</code> en interne hostnaam <code>service1_jellyfin</code>.</p>
+        <p>Bereikbaar via <code data-sub-text="jellyfin">https://jellyfin.example.com</code> op poort <code>8096</code> met BaseUrl <code>/service1/jellyfin</code> en interne hostnaam <code>service1_jellyfin</code>.</p>
       </article>
 
       <article class="service-card" id="seerr">
@@ -269,7 +269,7 @@
         <h3>Motivatie</h3>
         <p>Biedt een gebruiksvriendelijke voorkant bovenop Jellyfin, Sonarr en Radarr zodat aanvragen automatisch in de juiste download- en kwaliteitswachtrij terechtkomen.</p>
         <h3>Technische opmerkingen</h3>
-        <p>Draait op <code data-sub-text="seerr">https://seerr.${DOMAIN}</code> (intern poort <code>5055</code>) en koppelt intern rechtstreeks met <code>service1_jellyfin</code>, <code>service1_sonarr</code> en <code>service1_radarr</code>.</p>
+        <p>Draait op <code data-sub-text="seerr">https://seerr.example.com</code> (intern poort <code>5055</code>) en koppelt intern rechtstreeks met <code>service1_jellyfin</code>, <code>service1_sonarr</code> en <code>service1_radarr</code>.</p>
       </article>
 
       <article class="service-card" id="nextcloud">
@@ -279,7 +279,7 @@
         <h3>Motivatie</h3>
         <p>Volledige eigendom over persoonlijke en projectbestanden op eigen infrastructuur.</p>
         <h3>Technische opmerkingen</h3>
-        <p>Draait op <code data-sub-text="nextcloud">https://nextcloud.${DOMAIN}</code> op <code>cloud-net</code> met een eigen PostgreSQL-database <code>service3_postgres</code> op het geïsoleerde netwerk <code>cloud-db-net</code>.</p>
+        <p>Draait op <code data-sub-text="nextcloud">https://nextcloud.example.com</code> op <code>cloud-net</code> met een eigen PostgreSQL-database <code>service3_postgres</code> op het geïsoleerde netwerk <code>cloud-db-net</code>.</p>
       </article>
 
       <article class="service-card" id="vaultwarden">
@@ -289,7 +289,7 @@
         <h3>Motivatie</h3>
         <p>Veilige opslag van wachtwoorden, API-sleutels en 2FA-geheimen onder eigen beheer over HTTPS.</p>
         <h3>Technische opmerkingen</h3>
-        <p>Bereikbaar via <code data-sub-text="vaultwarden">https://vaultwarden.${DOMAIN}</code> op <code>vault-net</code> met persistente opslag op <code>../service4/vaultwarden/data:/data</code>.</p>
+        <p>Bereikbaar via <code data-sub-text="vaultwarden">https://vaultwarden.example.com</code> op <code>vault-net</code> met persistente opslag op <code>../service4/vaultwarden/data:/data</code>.</p>
       </article>
     </section>
 
@@ -309,24 +309,24 @@
 nano .env</pre>
           </li>
           <li>
-            <strong>Domein aanpassen in <code>authenticatie.yml</code> (en <code>blueprint.yml</code>):</strong> Open <code>stacks/authenticatie.yml</code> (en het blueprint-bestand in <code>./auth/blueprints/</code>) en vervang elk voorbeelddomein door <code>${DOMAIN}</code> (of jouw eigen domeinnaam uit <code>.env</code>), zodat Traefik-routers, <code>AUTHENTIK_HOST</code> en de ForwardAuth-outpost naar het juiste domein verwijzen.
+            <strong>Domein aanpassen in <code>authenticatie.yml</code> (en <code>blueprint.yml</code>):</strong> Open <code>stacks/authenticatie.yml</code> (en het blueprint-bestand in <code>./auth/blueprints/</code>) en vervang elk voorbeelddomein door jouw eigen domeinnaam uit <code>.env</code>, zodat Traefik-routers, <code>AUTHENTIK_HOST</code> en de ForwardAuth-outpost naar het juiste domein verwijzen.
           </li>
           <li>
-            <strong>TLS-sleutels en certificaten aanmaken voor <code>./certs/</code>:</strong> Genereer het certificaat en de private key voor <code class="domain-text">${DOMAIN}</code> en plaats ze in <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
+            <strong>TLS-sleutels en certificaten aanmaken voor <code>./certs/</code>:</strong> Genereer het certificaat en de private key voor <code class="domain-text">example.com</code> en plaats ze in <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
             <ul>
               <li>
                 <strong>Optie A — Lokaal vertrouwd certificaat met <code>mkcert</code> (aanbevolen voor lokaal testen):</strong>
                 <pre class="domain-cmd">mkcert -install
 mkdir -p ./certs
-mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem "${DOMAIN}" "*.${DOMAIN}"</pre>
+mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem "__DOMAIN__" "*.__DOMAIN__"</pre>
               </li>
               <li>
                 <strong>Optie B — Alternatief met <code>openssl</code> (self-signed met SAN):</strong>
                 <pre class="domain-cmd">mkdir -p ./certs
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout ./certs/key.pem -out ./certs/cert.pem \
-  -subj "/CN=${DOMAIN}" \
-  -addext "subjectAltName=DNS:${DOMAIN},DNS:*.${DOMAIN}"</pre>
+  -subj "/CN=__DOMAIN__" \
+  -addext "subjectAltName=DNS:__DOMAIN__,DNS:*.__DOMAIN__"</pre>
               </li>
             </ul>
             <p>Controleer daarna dat <code>./certs/cert.pem</code>, <code>./certs/key.pem</code> en <code>./certs/dynamic.yml</code> aanwezig zijn (<code>chmod 644 ./certs/*.pem</code>) en dat Traefik na opstarten geen TLS-fouten logt.</p>
@@ -347,7 +347,7 @@ docker compose up -d</pre>
         <h3>Fase 2: Authentik Initialiseren &amp; Blueprint Importeren</h3>
         <ol>
           <li>
-            <strong>Admin-account aanmaken in Authentik:</strong> Open <a data-subdomain="auth" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://auth.${DOMAIN}</a> in je browser en maak de beheerdersgegevens voor Authentik aan.
+            <strong>Admin-account aanmaken in Authentik:</strong> Open <a data-subdomain="auth" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://auth.example.com</a> in je browser en maak de beheerdersgegevens voor Authentik aan.
           </li>
           <li>
             <strong>Blueprint importeren:</strong> Log in op de Admin Interface van Authentik, ga links in het menu naar <strong>Customize → Blueprints</strong> en importeer/activeer het bestand <code>blueprint.yml</code> (of <code>authenticatie.yml</code>, gemount vanuit <code>./auth/blueprints</code>).
@@ -360,7 +360,7 @@ docker compose up -d</pre>
         <h3>Fase 3: Jellyfin Bibliotheken &amp; Admin-account</h3>
         <ol>
           <li>
-            <strong>Admin-account aanmaken:</strong> Open <a data-subdomain="jellyfin" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://jellyfin.${DOMAIN}</a>, doorloop de startwizard en maak je beheerdersaccount aan. <em>(Krijg je een toegangs- of schrijffout op de configuratiebestanden? Herstel dan de rechten op <code>./service1/jellyfin/config</code> met <code>sudo chown -R 1000:1000 ./service1/jellyfin/config</code> en herstart de Jellyfin-container.)</em>
+            <strong>Admin-account aanmaken:</strong> Open <a data-subdomain="jellyfin" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://jellyfin.example.com</a>, doorloop de startwizard en maak je beheerdersaccount aan. <em>(Krijg je een toegangs- of schrijffout op de configuratiebestanden? Herstel dan de rechten op <code>./service1/jellyfin/config</code> met <code>sudo chown -R 1000:1000 ./service1/jellyfin/config</code> en herstart de Jellyfin-container.)</em>
           </li>
           <li>
             <strong>Filmbibliotheek toevoegen:</strong> Voeg een eerste bibliotheek toe met inhoudstype <strong>Films (Movies)</strong> en selecteer als mediamap <code>media/films</code> (of <code>media/movies</code>).
@@ -390,7 +390,7 @@ docker compose up -d</pre>
         <h3>Fase 5: Seerr Koppelen aan Jellyfin, Radarr &amp; Sonarr</h3>
         <ol>
           <li>
-            <strong>Jellyfin-server verbinden:</strong> Open <a data-subdomain="seerr" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://seerr.${DOMAIN}</a> en kies voor de <strong>Jellyfin</strong>-server:
+            <strong>Jellyfin-server verbinden:</strong> Open <a data-subdomain="seerr" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://seerr.example.com</a> en kies voor de <strong>Jellyfin</strong>-server:
             <table class="config-table">
               <thead>
                 <tr>
@@ -482,7 +482,7 @@ docker compose up -d</pre>
         <h3>Fase 8: Nextcloud Initialiseren (Service 3)</h3>
         <ol>
           <li>
-            <strong>Beheerdersaccount aanmaken:</strong> Open <a data-subdomain="nextcloud" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://nextcloud.${DOMAIN}</a> in je browser en maak op de startpagina een beheerdersgebruikersnaam en sterk wachtwoord aan.
+            <strong>Beheerdersaccount aanmaken:</strong> Open <a data-subdomain="nextcloud" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://nextcloud.example.com</a> in je browser en maak op de startpagina een beheerdersgebruikersnaam en sterk wachtwoord aan.
           </li>
           <li>
             <strong>Databaseverbinding controleren:</strong> Omdat <code>POSTGRES_HOST=nextcloud-db</code>, <code>POSTGRES_DB</code>, <code>POSTGRES_USER</code> en <code>POSTGRES_PASSWORD</code> al via omgevingsvariabelen in <code>stacks/nextcloud.yml</code> zijn ingesteld, rondt Nextcloud de koppeling met <code>service3_postgres</code> automatisch af zonder dat je SQLite hoeft te kiezen.
@@ -495,7 +495,7 @@ docker compose up -d</pre>
         <h3>Fase 9: Vaultwarden Account Aanmaken &amp; Registraties Vergrendelen (Service 4)</h3>
         <ol>
           <li>
-            <strong>Hoofdaccount registreren:</strong> Open <a data-subdomain="vaultwarden" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://vaultwarden.${DOMAIN}</a>, klik op <strong>Account aanmaken</strong> en registreer je eigen e-mailadres met een sterk hoofdwachtwoord.
+            <strong>Hoofdaccount registreren:</strong> Open <a data-subdomain="vaultwarden" href="#" target="_blank" rel="noopener" style="color: var(--accent);">https://vaultwarden.example.com</a>, klik op <strong>Account aanmaken</strong> en registreer je eigen e-mailadres met een sterk hoofdwachtwoord.
           </li>
           <li>
             <strong>Twee-staps-verificatie (2FA) inschakelen:</strong> Log in op je kluis, ga naar <strong>Accountinstellingen → Beveiliging → Twee-staps-login</strong> en activeer een authenticator-app.
@@ -527,10 +527,10 @@ docker compose up -d</pre>
     (function () {
       const cfg = window.APP_CONFIG || {};
       const configuredDomain =
-        cfg.domain && cfg.domain !== "${DOMAIN}" ? cfg.domain.trim() : "";
+        cfg.domain && !String(cfg.domain).includes("${") ? String(cfg.domain).trim() : "";
 
       const host = window.location.hostname;
-      let fallbackDomain = configuredDomain || "${DOMAIN}";
+      let fallbackDomain = "example.com";
 
       if (!configuredDomain && host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
         const parts = host.split(".");
@@ -544,7 +544,7 @@ docker compose up -d</pre>
       });
 
       document.querySelectorAll(".domain-cmd").forEach((el) => {
-        el.textContent = el.textContent.replaceAll("${DOMAIN}", domain);
+        el.textContent = el.textContent.replaceAll("__DOMAIN__", domain);
       });
 
       const svgLabel = document.getElementById("svg-domain-label");
