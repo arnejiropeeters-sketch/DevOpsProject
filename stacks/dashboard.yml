@@ -3,9 +3,18 @@ services:
     image: nginx:alpine
     container_name: devops_dashboard
     restart: unless-stopped
+    environment:
+      - DOMAIN=${DOMAIN}
+      - IP=${IP}
     volumes:
       - ../apps/dashboard/index.html:/usr/share/nginx/html/index.html:ro
       - ../apps/dashboard/styles.css:/usr/share/nginx/html/styles.css:ro
+      - ../apps/dashboard/config.template.js:/etc/nginx/templates/config.template.js:ro
+    command: >
+      /bin/sh -c '
+        envsubst "\${DOMAIN} \${IP}" < /etc/nginx/templates/config.template.js > /usr/share/nginx/html/config.js &&
+        exec nginx -g "daemon off;"
+      '
     networks:
       - dash-net
     labels:

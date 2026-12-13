@@ -522,16 +522,22 @@ docker compose up -d</pre>
     </section>
   </div>
 
+  <script src="config.js"></script>
   <script>
     (function () {
-      // Leidt DOMAIN af vanuit de actieve host (die via Traefik/${DOMAIN} uit .env wordt geserveerd)
-      const host = window.location.hostname;
-      let domain = "${DOMAIN}";
+      const cfg = window.APP_CONFIG || {};
+      const configuredDomain =
+        cfg.domain && cfg.domain !== "${DOMAIN}" ? cfg.domain.trim() : "";
 
-      if (host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      const host = window.location.hostname;
+      let fallbackDomain = configuredDomain || "${DOMAIN}";
+
+      if (!configuredDomain && host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
         const parts = host.split(".");
-        domain = parts.length > 2 ? parts.slice(1).join(".") : host;
+        fallbackDomain = parts.length > 2 ? parts.slice(1).join(".") : host;
       }
+
+      const domain = configuredDomain || fallbackDomain;
 
       document.querySelectorAll(".domain-text").forEach((el) => {
         el.textContent = domain;
