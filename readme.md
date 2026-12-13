@@ -266,6 +266,41 @@ De infrastructuur wordt aangestuurd vanuit de hoofd-`docker-compose.yml` die via
    ```
 2. **Domein aanpassen in `authenticatie.yml` (en blueprint):** Controleer `stacks/authenticatie.yml` en het blueprint-bestand in `./auth/blueprints/` (bijv. `authenticatie.yml`) en vervang `example.com` door je eigen domeinnaam (of `${DOMAIN}`), zodat routers, `AUTHENTIK_HOST` en de outpost kloppen.
 3. **TLS-sleutels en certificaten plaatsen:** Zet je sleutels, certificaten en `dynamic.yml` in `./certs/` zodat Traefik op poort `443` geldig TLS kan aanbieden.
+#### TLS-certificaten aanmaken voor `./certs/` en Traefik
+
+Traefik laadt TLS-certificaten en `dynamic.yml` uit `./certs/` (gemount op `/etc/traefik/certs:ro`). Kies één van onderstaande methodes om certificaten voor `*.arne-peeters.be` (of jouw `${DOMAIN}`) aan te maken:
+
+##### Optie A: Lokaal vertrouwd certificaat met `mkcert` (aanbevolen voor lokaal testen)
+1. Installeer `mkcert` op je host en installeer de lokale Root CA:
+   ```bash
+   mkcert -install
+   ```
+2. Genereer een wildcard- en hoofddomeincertificaat in `./certs/`:
+   ```bash
+   mkdir -p ./certs
+   mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem "domein"
+   ```
+3. Controleer dat `./certs/cert.pem`, `./certs/key.pem` en `./certs/dynamic.yml` aanwezig zijn en leesbaar voor Traefik (`chmod 644 ./certs/*.pem`).
+
+##### Optie B: Self-signed certificaat met `openssl`
+Als `mkcert` niet beschikbaar is, kun je een self-signed certificaat aanmaken met Subject Alternative Names (SAN):
+```bash
+mkdir -p ./certs
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout ./certs/key.pem \
+  -out ./certs/cert.pem \
+  -subj "/CN=arne-peeters.be" \
+  -addext "subjectAltName=DNS:domein,DNS:*.domein"
+chmod 644 ./certs/*.pem
+```
+
+##### Koppelen in `./certs/dynamic.yml` en Traefik herladen
+Zorg dat `./certs/dynamic.yml` verwijst naar `/etc/traefik/certs/cert.pem` en `/etc/traefik/certs/key.pem` onder `tls.certificates`, en herstart daarna Traefik:
+```bash
+docker compose up -d --force-recreate traefik
+docker logs traefik --tail 40
+```
+* **Verificatie:** Open `https://auth.domein` (of een ander subdomein) in de browser en controleer het slotje/certificaatdetails; bij `mkcert -install` op je werkstation wordt het certificaat vertrouwd zonder browserwaarschuwing, terwijl `docker logs traefik` geen TLS-laadfouten toont.
 4. **Bestandsrechten voor Jellyfin-configuratie instellen:** Maak de lokale configuratiemap voor Jellyfin aan (pas het pad aan als jouw `/config`-volume in `stacks/mediaspeler.yml` anders heet) en geef deze de juiste eigenaar en schrijfrechten (`1000:1000`), zodat Jellyfin zonder *Permission denied*-fouten configuratiebestanden kan aanmaken en bijwerken:
    ```bash
    mkdir -p ./service1/jellyfin/config

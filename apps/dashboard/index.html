@@ -304,7 +304,7 @@
         <h3>Fase 1: Omgevingsvariabelen, Domein in <code>authenticatie.yml</code>, Certificaten, Rechten &amp; Containers Starten</h3>
         <ol>
           <li>
-            <strong><code>.env</code>-bestand aanmaken en invullen:</strong> hernoem <code>.env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=jouw-domein.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
+            <strong><code>.env</code>-bestand aanmaken en invullen:</strong> hernoem <code>env.example</code> naar <code>.env</code> in de hoofdmap van het project en vul alle vereiste variabelen in (<code>DOMAIN=jouw-domein.be</code>, database-gebruikers en wachtwoorden, <code>AUTHENTIK_SECRET_KEY</code>, en de API-keys/inloggegevens voor de media-apps):
             <pre>mv env.example .env
 nano .env</pre>
           </li>
@@ -312,7 +312,24 @@ nano .env</pre>
             <strong>Domein aanpassen in <code>authenticatie.yml</code> (en <code>blueprint.yml</code>):</strong> Open <code>stacks/authenticatie.yml</code> (en het blueprint-bestand in <code>./auth/blueprints/</code>) en vervang elk voorbeelddomein door <code>${DOMAIN}</code> (of jouw eigen domeinnaam uit <code>.env</code>), zodat Traefik-routers, <code>AUTHENTIK_HOST</code> en de ForwardAuth-outpost naar het juiste domein verwijzen.
           </li>
           <li>
-            <strong>TLS-sleutels en certificaten aanmaken:</strong> Genereer de benodigde sleutels en certificaten en plaats deze in de map <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
+            <strong>TLS-sleutels en certificaten aanmaken voor <code>./certs/</code>:</strong> Genereer het certificaat en de private key voor <code class="domain-text">${DOMAIN}</code> en plaats ze in <code>./certs/</code> (samen met <code>dynamic.yml</code>), zodat Traefik op poort <code>443</code> alle subdomeinen met geldig TLS kan serveren.
+            <ul>
+              <li>
+                <strong>Optie A — Lokaal vertrouwd certificaat met <code>mkcert</code> (aanbevolen voor lokaal testen):</strong>
+                <pre class="domain-cmd">mkcert -install
+mkdir -p ./certs
+mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem "${DOMAIN}" "*.${DOMAIN}"</pre>
+              </li>
+              <li>
+                <strong>Optie B — Alternatief met <code>openssl</code> (self-signed met SAN):</strong>
+                <pre class="domain-cmd">mkdir -p ./certs
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout ./certs/key.pem -out ./certs/cert.pem \
+  -subj "/CN=${DOMAIN}" \
+  -addext "subjectAltName=DNS:${DOMAIN},DNS:*.${DOMAIN}"</pre>
+              </li>
+            </ul>
+            <p>Controleer daarna dat <code>./certs/cert.pem</code>, <code>./certs/key.pem</code> en <code>./certs/dynamic.yml</code> aanwezig zijn (<code>chmod 644 ./certs/*.pem</code>) en dat Traefik na opstarten geen TLS-fouten logt.</p>
           </li>
           <li>
             <strong>Bestandsrechten voor Jellyfin-configuratie instellen:</strong> Maak de lokale configuratiemap van Jellyfin aan (pas het pad aan als jouw <code>/config</code>-volume in <code>stacks/mediaspeler.yml</code> anders heet) en geef deze eigenaarschap en schrijfrechten voor de containergebruiker (standaard <code>1000:1000</code>), zodat Jellyfin configuratiebestanden kan aanmaken en bijwerken zonder <em>Permission denied</em>-fouten:
@@ -518,6 +535,10 @@ docker compose up -d</pre>
 
       document.querySelectorAll(".domain-text").forEach((el) => {
         el.textContent = domain;
+      });
+
+      document.querySelectorAll(".domain-cmd").forEach((el) => {
+        el.textContent = el.textContent.replaceAll("${DOMAIN}", domain);
       });
 
       const svgLabel = document.getElementById("svg-domain-label");
